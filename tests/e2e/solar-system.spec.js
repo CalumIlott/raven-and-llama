@@ -144,3 +144,16 @@ test.describe('touch placement', () => {
     expect(transition).toBe('none');
   });
 });
+
+test('planet tray markers render their planet colors under CSP', async ({ page }) => {
+  await setupApp(page);
+  await page.goto('/learning-centre/science');
+  await page.locator('[data-action="solar-system-start"]').click();
+  const planets = await page.evaluate(() => window.app.solarSystemGame.trayPlanets.map(({ id, color }) => ({ id, color })));
+  for (const planet of planets) {
+    const marker = page.locator(`[data-solar-planet-id="${planet.id}"] .solar-planet-marker circle`);
+    await expect(marker).toHaveAttribute('fill', planet.color);
+    const rgb = planet.color.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16));
+    await expect(marker).toHaveCSS('fill', `rgb(${rgb.join(', ')})`);
+  }
+});
