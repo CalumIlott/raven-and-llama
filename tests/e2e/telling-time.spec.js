@@ -69,3 +69,21 @@ test('Set the Clock is touch accessible on mobile and minute rollover advances t
   await expect(page.locator('#time-clock-current')).toHaveText('Your clock shows 1:00.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test('Telling Time progress uses a visible native indicator and advances', async ({ page }) => {
+  await setupApp(page);
+  await page.goto('/telling-time');
+  await page.getByRole('button', { name: "O'Clock & Half Past" }).click();
+  const progress = page.getByRole('progressbar', { name: 'Activity progress' });
+  await expect(progress).toHaveJSProperty('tagName', 'PROGRESS');
+  const first = await progress.evaluate(element => ({ value: element.value, max: element.max, position: element.position, width: element.getBoundingClientRect().width }));
+  expect(first.value).toBe(1);
+  expect(first.max).toBeGreaterThan(1);
+  expect(first.position).toBeCloseTo(1 / first.max);
+  expect(first.width).toBeGreaterThan(0);
+  const answer = await page.evaluate(() => window.app.timeActivity.questions[0].answer);
+  await page.locator(`[data-action="time-answer"][data-answer="${answer}"]`).click();
+  await page.getByRole('button', { name: 'Next question' }).click();
+  await expect(progress).toHaveJSProperty('value', 2);
+  expect(await progress.evaluate(element => element.position)).toBeCloseTo(2 / first.max);
+});
