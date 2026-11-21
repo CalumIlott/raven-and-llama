@@ -5291,3 +5291,9 @@ html.theme-light #app-main[data-page="science-virtual-lab"] .lab-investigation-a
 #app-main[data-page="telling-time"] .time-activity-progress::-webkit-progress-bar { background: #334155; border-radius: 999px; }
 #app-main[data-page="telling-time"] .time-activity-progress::-webkit-progress-value { background: #fbbf24; border-radius: 999px; }
 #app-main[data-page="telling-time"] .time-activity-progress::-moz-progress-bar { background: #fbbf24; border-radius: 999px; }
+.spelling-placed-tile, .spelling-empty-slot { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-bottom: 2px solid var(--play-accent); }
+.spelling-placed-tile { border-radius: .5rem; background: var(--play-accent-soft); color: var(--play-ink); }
+.spelling-placed-tile:focus-visible, .spelling-jumble-actions button:focus-visible { outline: 3px solid var(--play-accent); outline-offset: 3px; }
+.spelling-jumble-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin-top: 1rem; }
+.spelling-jumble-actions button { min-height: 44px; border: 2px solid var(--play-accent); border-radius: .75rem; padding: .5rem 1rem; background: var(--play-accent-soft); color: var(--play-ink); font-weight: 700; }
+.spelling-jumble-actions button:disabled { opacity: .5; cursor: not-allowed; }

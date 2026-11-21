@@ -408,6 +408,8 @@ class App {
       case 'spelling-list-cancel': this.cancelSpellingListEdit(); break;
       case 'spelling-letter': this.pickSpellingSafariLetter(Number(target.dataset.index)); break;
       case 'spelling-clear': this.clearSpellingSafariLetters(); break;
+      case 'spelling-remove-letter': this.removeSpellingSafariLetter(Number(target.dataset.position)); break;
+      case 'spelling-check-word': this.checkSpellingSafariScramble(); break;
       case 'spelling-answer': this.submitSpellingSafariAnswer(decodeURIComponent(target.dataset.answer)); break;
       case 'spelling-next': this.nextSpellingSafariQuestion(); break;
       case 'science-home': this.showScienceExplorers(); break;
