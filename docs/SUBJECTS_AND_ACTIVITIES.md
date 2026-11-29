@@ -76,6 +76,8 @@ This document catalogues every subject hub, learning activity, question bank siz
     * 17 sourced outcomes cover state changes, dissolving, mixtures, reactions, filtration, magnetism, evaporation, and freezing point.
     * Material filters group materials, prepared mixtures, conditions, and tools; each result links to its science source.
     * The guided bubbling investigation lets learners predict, pour virtual vinegar into a beaker, add baking soda, and compare the visible gas bubbles with their prediction in an observation notebook. Learners can select and place or drag the pictured materials into the beaker; direct buttons remain available. It reuses the sourced reaction, supports keyboard and touch, respects reduced motion, and treats predictions as exploration rather than graded answers.
+  - **Thermal Chamber** (`public/js/science/thermal-chamber.js`):
+    * Learners change temperature and a cool lid in a simplified model of water at standard pressure. A session-only saved setting can be compared with the current temperature, phase and lid position.
   - **Pond Ecosystem Sandbox** (`public/js/science/ecosystem-sandbox.js`):
     * Learners adjust algae, tadpole, fish, and kingfisher populations, then advance a deterministic five-day food-web model.
     * The first model caps each population at 12 and explains its simplified feeding and growth rules; it is an exploration without score or progress rewards.

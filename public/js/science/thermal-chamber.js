@@ -38,6 +38,7 @@ Object.assign(App.prototype, {
   startThermalChamber() {
     this.currentView = 'science-thermal-chamber';
     this.thermalChamberGame = { temperatureC: 20, lidClosed: false };
+    this.thermalChamberSnapshot = null;
     this.renderThermalChamber();
   },
 
@@ -59,6 +60,25 @@ Object.assign(App.prototype, {
     if (!this.thermalChamberGame) return false;
     this.thermalChamberGame.lidClosed = !this.thermalChamberGame.lidClosed;
     this.updateThermalChamberDisplay();
+    return true;
+  },
+
+  saveThermalChamberComparison() {
+    const game = this.thermalChamberGame;
+    if (!game) return false;
+    this.thermalChamberSnapshot = { temperatureC: game.temperatureC, lidClosed: game.lidClosed };
+    this.updateThermalChamberDisplay();
+    const status = document.getElementById('thermal-comparison-status');
+    if (status) status.textContent = 'Setting saved for comparison.';
+    return true;
+  },
+
+  clearThermalChamberComparison() {
+    if (!this.thermalChamberSnapshot) return false;
+    this.thermalChamberSnapshot = null;
+    this.updateThermalChamberDisplay();
+    const status = document.getElementById('thermal-comparison-status');
+    if (status) status.textContent = 'Saved setting removed.';
     return true;
   },
 
@@ -99,6 +119,18 @@ Object.assign(App.prototype, {
       : game.lidClosed
         ? 'The lid is closed. There is not enough water vapour here to show condensation yet.'
         : 'Close the cool lid after making water vapour to observe condensation.';
+    const comparison = main.querySelector('#thermal-comparison');
+    const saveButton = main.querySelector('#thermal-comparison-save');
+    const snapshot = this.thermalChamberSnapshot;
+    if (comparison && saveButton) {
+      comparison.hidden = !snapshot;
+      saveButton.textContent = snapshot ? 'Replace saved setting' : 'Save setting for comparison';
+      if (snapshot) {
+        const describe = setting => setting.temperatureC + '°C; ' + getThermalChamberState(setting.temperatureC).label + '; cool lid ' + (setting.lidClosed ? 'closed' : 'open');
+        main.querySelector('#thermal-comparison-saved').textContent = describe(snapshot);
+        main.querySelector('#thermal-comparison-current').textContent = describe(game);
+      }
+    }
     condensation.textContent = isCondensing ? '💧　💧　💧' : '';
     return true;
   },
@@ -161,12 +193,28 @@ Object.assign(App.prototype, {
                 <p id="thermal-chamber-lid-feedback" class="text-sm text-slate-300 mt-1" aria-live="polite">${lidFeedback}</p>
                 <button type="button" data-action="thermal-chamber-lid" aria-pressed="${game.lidClosed}" class="mt-3 w-full rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-3 text-white font-bold">${game.lidClosed ? 'Open cool lid' : 'Close cool lid'}</button>
               </section>
+              <section class="rounded-2xl border border-slate-700 bg-slate-950/70 p-4" aria-labelledby="thermal-comparison-title">
+                <h2 id="thermal-comparison-title" class="font-bold text-white">Compare settings</h2>
+                <p class="text-sm text-slate-300 mt-1">Save a setting, then change the temperature or lid to compare. Saved settings last only while this chamber is open.</p>
+                <button id="thermal-comparison-save" type="button" class="mt-3 w-full rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-3 text-white font-bold">Save setting for comparison</button>
+                <p id="thermal-comparison-status" class="sr-only" role="status" aria-live="polite"></p>
+                <div id="thermal-comparison" hidden>
+                  <p class="text-sm text-slate-300 mt-3"><strong>Saved:</strong> <span id="thermal-comparison-saved"></span></p>
+                  <p class="text-sm text-slate-300 mt-2"><strong>Current:</strong> <span id="thermal-comparison-current"></span></p>
+                  <button id="thermal-comparison-clear" type="button" class="mt-3 w-full rounded-xl bg-slate-700 hover:bg-slate-600 px-4 py-3 text-white font-bold">Remove saved setting</button>
+                </div>
+              </section>
               <p class="text-xs text-slate-400">Near 0°C, ice and liquid water can coexist. Near 100°C at sea-level pressure, liquid water and vapour can coexist.</p>
             </div>
           </div>
         </section>
       </div>
     `;
+    main.querySelector('#thermal-comparison-save').addEventListener('click', () => this.saveThermalChamberComparison());
+    main.querySelector('#thermal-comparison-clear').addEventListener('click', () => {
+      this.clearThermalChamberComparison();
+      main.querySelector('#thermal-comparison-save').focus();
+    });
     main.querySelector('#thermal-chamber-temperature').addEventListener('input', event => {
       game.temperatureC = Number(event.currentTarget.value);
       this.updateThermalChamberDisplay();
