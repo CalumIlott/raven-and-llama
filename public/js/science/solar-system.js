@@ -458,7 +458,7 @@ Object.assign(App.prototype, {
                 <button type="button" draggable="true" data-action="solar-system-select" data-planet-id="${planet.id}" data-solar-planet-id="${planet.id}"
                         aria-label="${planet.name}, ${placement}. Select to read a fact and place it." aria-pressed="${game.selectedPlanetId === planet.id}"
                         class="min-h-14 rounded-xl border-2 ${game.selectedPlanetId === planet.id ? 'border-sky-400 bg-sky-950' : 'border-slate-700 bg-slate-950/70'} px-3 py-2 text-left text-white hover:border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 transition-colors motion-reduce:transition-none">
-                  <span class="inline-block w-3 h-3 rounded-full mr-2" style="background-color:${planet.color}" aria-hidden="true"></span>
+                  <svg class="solar-planet-marker inline-block w-3 h-3 mr-2" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="6" fill="${planet.color}"/></svg>
                   <span class="font-bold">${planet.name}</span>
                   <span class="block text-xs text-slate-400 mt-1">${placement}</span>
                 </button>
