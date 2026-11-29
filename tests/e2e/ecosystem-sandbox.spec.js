@@ -55,3 +55,27 @@ test('direct ecosystem route identifies an unstable population at the five-day c
   await page.getByRole('button', { name: 'Reset pond' }).click();
   await expect(page.locator('.ecosystem-species--kingfishers output')).toHaveText('1');
 });
+
+test('pond snapshots let learners compare a changed run and reset', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await setupApp(page);
+  await page.goto('/learning-centre/science/ecosystem');
+  await page.getByRole('button', { name: 'Advance one day' }).click();
+  await page.getByRole('button', { name: 'Save snapshot for comparison' }).click();
+  const comparison = page.getByRole('region', { name: 'Compare pond snapshots' });
+  await expect(comparison).toContainText('Saved day 1');
+  await expect(comparison).toContainText('Current day 1');
+  await page.getByRole('button', { name: 'Reset pond' }).click();
+  await expect(comparison).toContainText('Current day 0');
+  await expect(comparison).toContainText('different days');
+  await page.getByRole('button', { name: 'Remove one algae group' }).click();
+  await page.getByRole('button', { name: 'Advance one day' }).click();
+  await expect(comparison).toContainText('Current day 1');
+  await expect(comparison.getByRole('row', { name: /Algae/ })).toContainText('11');
+  await expect(comparison.getByRole('row', { name: /Algae/ })).toContainText('10');
+  await page.getByRole('button', { name: 'Remove saved snapshot' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(comparison).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save snapshot for comparison' })).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
