@@ -355,3 +355,25 @@ test('Spelling Safari rounds are coordinated by ActivityEngine', () => {
   assert.equal(app.spellingActivityEngine.score, 6);
   assert.equal(app.spellingSafariGame.index, 6);
 });
+
+test('Jungle Jumble lets learners revise tiles before checking', () => {
+  const context = loadSafari();
+  const app = new context.App();
+  app.startSpellingSafari('jungle-jumble', 'medium');
+  const question = app.spellingSafariGame.questions[0];
+  const used = new Set();
+  const indices = Array.from(question.answer).map(letter => {
+    const index = question.scramble.findIndex((tile, i) => tile === letter && !used.has(i));
+    used.add(index);
+    return index;
+  });
+  for (const index of indices) app.pickSpellingSafariLetter(index);
+  assert.notEqual(app.spellingSafariGame.answered, true);
+  assert.equal(app.removeSpellingSafariLetter(0), true);
+  assert.equal(app.checkSpellingSafariScramble(), false);
+  assert.equal(app.spellingSafariGame.selectedLetters.length, indices.length - 1);
+  app.clearSpellingSafariLetters();
+  for (const index of indices) app.pickSpellingSafariLetter(index);
+  assert.equal(app.checkSpellingSafariScramble(), true);
+  assert.equal(app.spellingSafariGame.lastAnswerCorrect, true);
+});

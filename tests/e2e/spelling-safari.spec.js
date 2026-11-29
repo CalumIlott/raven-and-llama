@@ -245,6 +245,7 @@ async function answerCurrentQuestion(page) {
       tileIndexes.push(tileIndex);
     }
     for (const tileIndex of tileIndexes) await page.locator(`#safari-letter-${tileIndex}`).click();
+    await page.getByRole('button', { name: 'Check word', exact: true }).click();
   } else if (question.type === 'phonics') {
     await page.locator(`[data-action="spelling-answer"][data-answer="${encodeURIComponent(question.answer)}"]`).click();
     await page.getByRole('button', { name: 'Check word' }).click();
@@ -290,6 +291,7 @@ test('Spelling Safari offers and completes all five word-game adventures', async
         for (let index = 0; index < question.scramble.length; index++) {
           await page.locator(`#safari-letter-${index}`).click();
         }
+        await page.getByRole('button', { name: 'Check word', exact: true }).click();
         await expect(page.locator('#safari-feedback')).toContainText('Not quite! Keep exploring!');
         await expect(page.locator('#safari-feedback')).not.toContainText(question.answer);
         await page.getByRole('button', { name: 'Try again' }).click();
@@ -479,4 +481,45 @@ test('Spelling Safari does not reveal the correct answer on incorrect guesses', 
   await expect(page.locator('#safari-feedback')).toContainText('Not quite! Keep exploring!');
   await expect(page.locator('#safari-feedback')).not.toContainText('The answer was');
   await expect(page.locator('#safari-feedback')).not.toContainText(question.answer);
+});
+
+test('Jungle Jumble can revise a letter before checking, including by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await setupApp(page);
+  await page.goto('/learning-centre/spelling');
+  await page.locator('[data-activity-id="jungle-jumble"][data-difficulty="easy"]').click();
+  const tiles = page.locator('[data-action="spelling-letter"]');
+  const count = await tiles.count();
+  for (let index = 0; index < count; index++) await page.locator(`#safari-letter-${index}`).click();
+  await expect(page.locator('#safari-feedback')).toHaveCount(0);
+  const check = page.getByRole('button', { name: 'Check word', exact: true });
+  await expect(check).toBeEnabled();
+  const placed = page.locator('[data-action="spelling-remove-letter"]').first();
+  await placed.focus();
+  await page.keyboard.press('Enter');
+  await expect(check).toBeDisabled();
+  await expect(page.locator('#safari-letter-0')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(check).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#safari-feedback')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#safari-letter-0')).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test.describe('Jungle Jumble touch revision', () => {
+  test.use({ hasTouch: true });
+  test('learners can place and remove a letter by touch', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await setupApp(page);
+    await page.goto('/learning-centre/spelling');
+    await page.locator('[data-activity-id="jungle-jumble"][data-difficulty="easy"]').tap();
+    await page.locator('#safari-letter-0').tap();
+    await expect(page.locator('[data-action="spelling-remove-letter"]')).toHaveCount(1);
+    await page.locator('[data-action="spelling-remove-letter"]').tap();
+    await expect(page.locator('#safari-letter-0')).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Check word', exact: true })).toBeDisabled();
+  });
 });

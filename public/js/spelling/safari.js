@@ -4004,6 +4004,9 @@ const PHONICS_PICTURE_CLUES = {
   shirt: '👕', skirt: '👗', turn: '🔄', burn: '🔥', fern: '🌿', herd: '🐄'
 };
 
+function escapeSpellingTile(value) {
+  return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
 const SpellingSafari = {
   getActivities() {
     return SPELLING_SAFARI_ACTIVITIES;
@@ -4794,7 +4797,7 @@ Object.assign(App.prototype, {
     );
   },
 
-  renderSpellingSafariQuestion() {
+  renderSpellingSafariQuestion(focusSelector = null) {
     const game = this.spellingSafariGame;
     const arena = document.getElementById('safari-arena');
     if (!game || !arena) return;
@@ -4861,16 +4864,23 @@ Object.assign(App.prototype, {
       ? phonicsSoundboard
       : question.type === 'scramble'
       ? `
-        <div class="spelling-answer min-h-12 flex items-center justify-center gap-1 my-5 text-2xl font-bold" aria-label="Your word">
-          ${Array.from({ length: question.scramble.length }, (_, index) => `<span class="spelling-letter-slot w-8 border-b-2">${selectedCharacters[index] || '_'}</span>`).join('')}
+        <p class="text-center text-sm text-slate-300 mt-4">Select letters to build the word. Select a placed letter to remove it, then check when ready.</p>
+        <div class="spelling-answer min-h-12 flex flex-wrap items-center justify-center gap-1 my-5 text-2xl font-bold" role="group" aria-label="Your word">
+          ${Array.from({ length: question.scramble.length }, (_, index) => selectedCharacters[index]
+            ? `<button type="button" data-action="spelling-remove-letter" data-position="${index}" class="spelling-placed-tile spelling-letter-slot" aria-label="Remove letter ${escapeSpellingTile(selectedCharacters[index])} at position ${index + 1}" ${game.answered ? 'disabled' : ''}>${escapeSpellingTile(selectedCharacters[index])}</button>`
+            : '<span class="spelling-letter-slot spelling-empty-slot" aria-hidden="true">_</span>').join('')}
         </div>
+        <p class="sr-only" role="status" aria-live="polite">Your word: ${selected ? escapeSpellingTile(selectedCharacters.join(' ')) : 'no letters yet'}</p>
         <div class="flex flex-wrap justify-center gap-2">
           ${question.scramble.map((letter, index) => `
             <button id="safari-letter-${index}" data-action="spelling-letter" data-index="${index}" ${game.selectedLetters.includes(index) || game.answered ? 'disabled' : ''}
-                    aria-label="Letter ${letter}" class="spelling-letter-button w-11 h-11 rounded-xl border text-xl font-bold disabled:opacity-40">${letter}</button>
+                    aria-label="Letter ${escapeSpellingTile(letter)}" class="spelling-letter-button w-11 h-11 rounded-xl border text-xl font-bold disabled:opacity-40">${escapeSpellingTile(letter)}</button>
           `).join('')}
         </div>
-        ${game.selectedLetters.length ? '<button data-action="spelling-clear" class="mt-4 text-xs text-slate-400 underline">Clear letters</button>' : ''}
+        <div class="spelling-jumble-actions">
+          <button type="button" data-action="spelling-clear" ${game.selectedLetters.length && !game.answered ? '' : 'disabled'}>Clear letters</button>
+          <button type="button" data-action="spelling-check-word" ${game.selectedLetters.length === question.scramble.length && !game.answered ? '' : 'disabled'}>Check word</button>
+        </div>
       `
       : `
         <div class="grid grid-cols-2 gap-3 mt-6">
@@ -4931,6 +4941,7 @@ Object.assign(App.prototype, {
         ${feedback}
       </div>
     `;
+    if (focusSelector) arena.querySelector?.(focusSelector)?.focus?.({ preventScroll: true });
   },
 
   submitSpellingSafariAnswer(answer) {
@@ -4945,7 +4956,7 @@ Object.assign(App.prototype, {
         SpellingSafari.normalizeSpellItAnswer(question.answer)
     );
     game.score = this.spellingActivityEngine.score;
-    this.renderSpellingSafariQuestion();
+    this.renderSpellingSafariQuestion(question.type === 'scramble' ? '[data-action="spelling-retry"], [data-action="spelling-next"]' : null);
   },
 
   retrySpellingSafariQuestion() {
@@ -4957,20 +4968,37 @@ Object.assign(App.prototype, {
     game.selectedAnswer = null;
     game.phonicsCandidate = null;
     game.selectedLetters = [];
-    this.renderSpellingSafariQuestion();
+    this.renderSpellingSafariQuestion(game.questions[game.index]?.type === 'scramble' ? '#safari-letter-0' : null);
   },
 
   pickSpellingSafariLetter(index) {
     SpellingPronunciation.cancel();
     const game = this.spellingSafariGame;
-    if (!game || game.answered || game.selectedLetters.includes(index)) return;
-    const question = game.questions[game.index];
+    const question = game?.questions[game.index];
+    if (!game || game.answered || question?.type !== 'scramble' || !Number.isInteger(index) ||
+      index < 0 || index >= question.scramble.length || game.selectedLetters.includes(index)) return false;
     game.selectedLetters.push(index);
-    if (game.selectedLetters.length === question.answer.length) {
-      this.submitSpellingSafariAnswer(game.selectedLetters.map(tile => question.scramble[tile]).join(''));
-      return;
-    }
-    this.renderSpellingSafariQuestion();
+    const remaining = question.scramble.map((_, tile) => tile).filter(tile => !game.selectedLetters.includes(tile));
+    const next = remaining.find(tile => tile > index) ?? remaining[0];
+    this.renderSpellingSafariQuestion(remaining.length ? `#safari-letter-${next}` : '[data-action="spelling-check-word"]');
+    return true;
+  },
+
+  removeSpellingSafariLetter(position) {
+    const game = this.spellingSafariGame;
+    if (!game || game.answered || game.questions[game.index]?.type !== 'scramble' ||
+      !Number.isInteger(position) || position < 0 || position >= game.selectedLetters.length) return false;
+    const [index] = game.selectedLetters.splice(position, 1);
+    this.renderSpellingSafariQuestion(`#safari-letter-${index}`);
+    return true;
+  },
+
+  checkSpellingSafariScramble() {
+    const game = this.spellingSafariGame;
+    const question = game?.questions[game.index];
+    if (!game || game.answered || question?.type !== 'scramble' || game.selectedLetters.length !== question.scramble.length) return false;
+    this.submitSpellingSafariAnswer(game.selectedLetters.map(tile => question.scramble[tile]).join(''));
+    return true;
   },
 
   clearSpellingSafariLetters() {
@@ -4978,7 +5006,7 @@ Object.assign(App.prototype, {
     const game = this.spellingSafariGame;
     if (!game || game.answered) return;
     game.selectedLetters = [];
-    this.renderSpellingSafariQuestion();
+    this.renderSpellingSafariQuestion('#safari-letter-0');
   },
 
   nextSpellingSafariQuestion() {
@@ -4992,6 +5020,6 @@ Object.assign(App.prototype, {
     game.selectedAnswer = null;
     game.phonicsCandidate = null;
     game.selectedLetters = [];
-    this.renderSpellingSafariQuestion();
+    this.renderSpellingSafariQuestion(game.questions[game.index]?.type === 'scramble' ? '#safari-letter-0' : null);
   }
 });
