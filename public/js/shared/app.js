@@ -373,6 +373,8 @@ class App {
       case 'ecosystem-sandbox-adjust': this.adjustScienceEcosystemPopulation(target.dataset.speciesId, Number(target.dataset.delta)); break;
       case 'ecosystem-sandbox-next-day': this.advanceScienceEcosystemDay(); break;
       case 'ecosystem-sandbox-reset': this.resetScienceEcosystemSandbox(); break;
+      case 'ecosystem-sandbox-save': this.saveScienceEcosystemSnapshot(); break;
+      case 'ecosystem-sandbox-clear-snapshot': this.clearScienceEcosystemSnapshot(); break;
       case 'thermal-chamber-start': this.startThermalChamber(); break;
       case 'thermal-chamber-temperature': this.setThermalChamberTemperature(Number(target.value)); break;
       case 'thermal-chamber-adjust': this.adjustThermalChamberTemperature(Number(target.dataset.delta)); break;

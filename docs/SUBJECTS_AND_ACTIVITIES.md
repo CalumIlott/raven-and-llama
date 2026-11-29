@@ -79,6 +79,7 @@ This document catalogues every subject hub, learning activity, question bank siz
   - **Pond Ecosystem Sandbox** (`public/js/science/ecosystem-sandbox.js`):
     * Learners adjust algae, tadpole, fish, and kingfisher populations, then advance a deterministic five-day food-web model.
     * The first model caps each population at 12 and explains its simplified feeding and growth rules; it is an exploration without score or progress rewards.
+    * Learners can save one in-memory snapshot, reset or change the pond, and compare each population against the saved day. The comparison calls out mismatched days and is cleared on leaving the sandbox.
 
 ---
 

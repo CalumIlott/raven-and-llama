@@ -91,3 +91,25 @@ test('population timeline records day changes and replaces a point after same-da
   assert.equal(app.ecosystemSandboxGame.timeline.length, 1);
   assert.equal(app.ecosystemSandboxGame.timeline[0].day, 0);
 });
+
+test('saved pond snapshots are independent and survive reset only within the sandbox', () => {
+  const context = createEcosystemContext();
+  const app = context.app;
+  app.showScienceEcosystemSandbox();
+  app.advanceScienceEcosystemDay();
+  assert.equal(app.saveScienceEcosystemSnapshot(), true);
+  const saved = app.ecosystemSandboxSnapshot;
+  assert.equal(saved.day, 1);
+  assert.equal(saved.populations.algae, 11);
+  app.adjustScienceEcosystemPopulation('algae', -1);
+  assert.equal(saved.populations.algae, 11);
+  app.resetScienceEcosystemSandbox();
+  assert.equal(app.ecosystemSandboxSnapshot.day, 1);
+  assert.match(context.main.innerHTML, /Saved day 1/);
+  assert.match(context.main.innerHTML, /Current day 0/);
+  app.clearScienceEcosystemSnapshot();
+  assert.equal(app.ecosystemSandboxSnapshot, null);
+  app.saveScienceEcosystemSnapshot();
+  app.showScienceEcosystemSandbox();
+  assert.equal(app.ecosystemSandboxSnapshot, null);
+});

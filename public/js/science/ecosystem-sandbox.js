@@ -125,6 +125,7 @@ Object.assign(App.prototype, {
   showScienceEcosystemSandbox() {
     this.currentView = 'science-ecosystem';
     this.ecosystemSandboxGame = createEcosystemSandboxState();
+    this.ecosystemSandboxSnapshot = null;
     this.navigateToPath('/learning-centre/science/ecosystem');
     this.updateHeader();
     this.renderScienceEcosystemSandbox();
@@ -171,6 +172,22 @@ Object.assign(App.prototype, {
     return true;
   },
 
+  saveScienceEcosystemSnapshot() {
+    const game = this.ecosystemSandboxGame;
+    if (!game) return false;
+    this.ecosystemSandboxSnapshot = { day: game.day, populations: { ...game.populations } };
+    game.message = `Saved the day ${game.day} snapshot. Reset or change the pond to compare.`;
+    this.renderScienceEcosystemSandbox('[data-action="ecosystem-sandbox-save"]');
+    return true;
+  },
+
+  clearScienceEcosystemSnapshot() {
+    if (!this.ecosystemSandboxGame || !this.ecosystemSandboxSnapshot) return false;
+    this.ecosystemSandboxSnapshot = null;
+    this.ecosystemSandboxGame.message = 'Saved snapshot removed.';
+    this.renderScienceEcosystemSandbox('[data-action="ecosystem-sandbox-save"]');
+    return true;
+  },
   resetScienceEcosystemSandbox() {
     this.ecosystemSandboxGame = createEcosystemSandboxState();
     this.renderScienceEcosystemSandbox('[data-action="ecosystem-sandbox-reset"]');
@@ -183,6 +200,19 @@ Object.assign(App.prototype, {
     main.dataset.page = 'science-ecosystem';
     const finished = game.day >= ECOSYSTEM_SANDBOX_DAYS;
     const reached = isEcosystemSandboxGoalReached(game);
+    const snapshot = this.ecosystemSandboxSnapshot;
+    const comparison = snapshot ? `
+      <section class="ecosystem-comparison" aria-labelledby="ecosystem-comparison-title">
+        <h2 id="ecosystem-comparison-title">Compare pond snapshots</h2>
+        <p>${snapshot.day === game.day ? 'These snapshots are from the same day.' : 'These snapshots are from different days; compare the same day for a fairer comparison.'}</p>
+        <table>
+          <caption>Population groups in the saved and current pond</caption>
+          <thead><tr><th scope="col">Group</th><th scope="col">Saved day ${snapshot.day}</th><th scope="col">Current day ${game.day}</th></tr></thead>
+          <tbody>${ECOSYSTEM_SANDBOX_SPECIES.map(species => `<tr><th scope="row">${species.name}</th><td>${snapshot.populations[species.id]}</td><td>${game.populations[species.id]}</td></tr>`).join('')}</tbody>
+        </table>
+        <p>Snapshots are kept only while this sandbox is open. This simplified model does not predict a real pond.</p>
+        <button type="button" data-action="ecosystem-sandbox-clear-snapshot">Remove saved snapshot</button>
+      </section>` : '';
     const groupCards = ECOSYSTEM_SANDBOX_SPECIES.map(species => {
       const count = game.populations[species.id];
       const indicators = Array.from({ length: ECOSYSTEM_SANDBOX_MAX_POPULATION }, (_, index) =>
@@ -235,9 +265,12 @@ Object.assign(App.prototype, {
 
         ${renderEcosystemSandboxTimeline(game)}
 
+        ${comparison}
+
         <section class="ecosystem-actions" aria-label="Simulation controls">
           <button type="button" data-action="ecosystem-sandbox-next-day" ${finished ? 'disabled' : ''}>Advance one day</button>
           <button type="button" data-action="ecosystem-sandbox-reset">Reset pond</button>
+          <button type="button" data-action="ecosystem-sandbox-save">${snapshot ? 'Replace saved snapshot' : 'Save snapshot for comparison'}</button>
         </section>
 
         <p id="ecosystem-status" class="ecosystem-status${reached ? ' is-complete' : ''}" role="status" aria-live="polite">${game.message}</p>

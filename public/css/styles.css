@@ -401,6 +401,15 @@ html.theme-light .fraction-pizza-eyebrow { color: #92400e; }
 .ecosystem-timeline__legend-item--tadpoles > span { background: #a3e635; }
 .ecosystem-timeline__legend-item--fish > span { background: #38bdf8; }
 .ecosystem-timeline__legend-item--kingfishers > span { background: #c4b5fd; }
+.ecosystem-comparison { margin-top: 1rem; padding: 1rem; border: 1px solid #6ee7b7; border-radius: .9rem; background: #064e3b; color: #f0fdf4; }
+.ecosystem-comparison h2 { font-size: 1.1rem; font-weight: 900; }
+.ecosystem-comparison p { margin-top: .6rem; line-height: 1.5; }
+.ecosystem-comparison table { width: 100%; table-layout: fixed; margin-top: .7rem; border-collapse: collapse; }
+.ecosystem-comparison caption { text-align: left; font-weight: 700; }
+.ecosystem-comparison th, .ecosystem-comparison td { padding: .5rem .2rem; border-bottom: 1px solid #6ee7b7; text-align: left; overflow-wrap: anywhere; }
+.ecosystem-comparison button { min-height: 44px; margin-top: .8rem; padding: .5rem 1rem; border: 2px solid #a7f3d0; border-radius: .7rem; background: #065f46; color: #fff; font-weight: 800; }
+.ecosystem-comparison button:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
+html.theme-light .ecosystem-comparison { border-color: #047857; background: #ecfdf5; color: #052e2b; }
 .ecosystem-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; margin: 1rem 0; }
 .ecosystem-actions button { min-height: 3rem; padding: 0.65rem 1.2rem; border: 1px solid #34d399; border-radius: 0.8rem; background: #065f46; color: #fff; font-weight: 900; }
 .ecosystem-actions button:hover:not(:disabled),
