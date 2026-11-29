@@ -391,9 +391,7 @@ Object.assign(App.prototype, {
           <span>Question ${activity.index + 1} of ${activity.questions.length}</span>
           <span>Score: ${activity.score}</span>
         </div>
-        <div class="h-2 rounded-full bg-slate-800 mb-6" role="progressbar" aria-label="Activity progress" aria-valuenow="${activity.index + 1}" aria-valuemin="1" aria-valuemax="${activity.questions.length}">
-          <div class="h-2 rounded-full bg-amber-400" style="width: ${((activity.index + 1) / activity.questions.length) * 100}%"></div>
-        </div>
+        <progress class="time-activity-progress" aria-label="Activity progress" value="${activity.index + 1}" max="${activity.questions.length}"></progress>
         <section class="rounded-3xl bg-slate-900 border-2 border-slate-700 p-5 sm:p-8 text-center">
           <h1 class="font-ninja text-xl sm:text-2xl text-white font-bold mb-5">${question.display === 'digital' ? 'Which analogue clock shows this time?' : question.display === 'interactive' ? 'Set the clock to this time' : 'What digital time does this clock show?'}</h1>
           <div class="flex justify-center mb-6">${prompt}</div>
