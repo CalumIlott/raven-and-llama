@@ -44,7 +44,7 @@ test('Learning Centre subjects use a consistent card structure and current adven
     await expect(card.locator('.learning-subject-description')).toBeVisible();
     await expect(card.locator('.learning-subject-programs')).toHaveCount(1);
   }
-  await expect(page.locator('[data-subject="spelling-words"]')).toContainText('5 Adventures');
+  await expect(page.locator('[data-subject="spelling-words"]')).toContainText('7 Activities');
   await expect(page.locator('[data-subject="spelling-words"]')).toContainText('rhyming');
 });
 test('header brand mark follows the active hub', async ({ page }) => {

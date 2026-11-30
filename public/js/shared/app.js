@@ -394,6 +394,7 @@ class App {
       case 'party-plan-quantity': this.adjustPartyPlannerQuantity(target.dataset.itemId, Number(target.dataset.delta)); break;
       case 'party-plan-submit': this.submitPartyPlan(); break;
       case 'party-plan-reset': this.resetPartyPlan(); break;
+      case 'word-builder-start': this.startWordBuilder(); break;
       case 'spelling-pronunciation': this.speakSpellingSafariWord(); break;
       case 'spelling-home': this.showSpellingSafari(); break;
       case 'spelling-start': this.startSpellingSafari(target.dataset.activityId, target.dataset.difficulty); break;

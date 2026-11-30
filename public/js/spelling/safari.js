@@ -4149,6 +4149,12 @@ Object.assign(App.prototype, {
             </div>
           `).join('')}
           <section class="spelling-activity-card text-left bg-slate-900 border-2 border-cyan-700 rounded-2xl p-5 shadow-lg">
+            <span class="text-3xl" aria-hidden="true">🔠</span>
+            <h3 class="font-ninja text-xl font-bold text-white mt-2">Word Builder</h3>
+            <p class="text-sm text-slate-300 mt-1">Make smaller words from the letters of a big word by typing or tapping.</p>
+            <button data-action="word-builder-start" class="mt-4 rounded-xl bg-cyan-700 hover:bg-cyan-600 px-4 py-3 text-sm font-bold text-white">Play Word Builder</button>
+          </section>
+          <section class="spelling-activity-card text-left bg-slate-900 border-2 border-cyan-700 rounded-2xl p-5 shadow-lg">
             <span class="text-3xl" aria-hidden="true">🔤</span>
             <h3 class="font-ninja text-xl font-bold text-white mt-2">Spell It</h3>
             <p class="text-sm text-slate-300 mt-1">Listen to words from a parent-managed weekly spelling list and type each spelling.</p>

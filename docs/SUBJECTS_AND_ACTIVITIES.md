@@ -10,7 +10,7 @@ This document catalogues every subject hub, learning activity, question bank siz
 | :--- | :--- | :--- | :---: | :--- |
 | **Maths Masters** | `/mathmasters` | 7 Belts, 46 Skills, 7 Belt Arcades | $\infty$ (Procedural) | ✅ Compliant; Brown Belt Fractions now has 100+ tested visual problems |
 | **Maths World** | `/maths-world` | Number Builder, Fraction Pizza, Shopkeeper | $\infty$ (Procedural) | ✅ Compliant |
-| **Spelling & Words** | `/learning-centre/spelling` | Sprint, Phonics Trail, Word Explorer, Jungle Jumble, Rhyme Ranger | **847** questions | ✅ Compliant |
+| **Spelling & Words** | `/learning-centre/spelling` | Sprint, Phonics Trail, Word Explorer, Jungle Jumble, Rhyme Ranger, Spell It, Word Builder | **847** questions + finite word puzzles | ✅ Compliant |
 | **Science Lab** | `/learning-centre/science` | 4 Explorer Missions, Solar System, Life Cycle, Food Chains, Virtual Lab | **400** questions + finite activities | ✅ Food Chains has 10 sourced habitats (5 sampled per round); Virtual Lab has 17 sourced outcomes and filtered material categories |
 | **Geography & World** | `/learning-centre/geography` | Flag Detective, Capital Cities, Globe Trotter, World Map | **193** countries + 10 mysteries | ✅ Compliant |
 | **History Hub** | `/learning-centre/history` | Timeline Builder, Artifact Detective | **104** sourced events; 7 finite artifact cases | Event icons repaired and tested; artifact set is intentionally finite |
@@ -40,6 +40,8 @@ This document catalogues every subject hub, learning activity, question bank siz
 ---
 
 ## 2. Spelling & Words Safari
+
+* **Word Builder** (`public/js/spelling/word-builder.js`): Six finite big-word puzzles let learners type or tap letters to discover smaller words. The game checks letter counts and duplicate finds, and clearly notes that its curated starter lists are not exhaustive; no score or progress is stored.
 
 * **Activities** (`public/js/spelling/safari.js`):
   1. **Spelling Sprint**: 115 multiple-choice questions identifying correctly spelled words.
