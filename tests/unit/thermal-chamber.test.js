@@ -58,3 +58,26 @@ test('particle layouts distinguish ice, liquid and vapour, including mixed phase
       [model('gas', index).x, model('gas', index).y]);
   }
 });
+
+test('thermal comparison saves independent settings and clears on a new chamber', () => {
+  const context = createBrowserContext();
+  require('node:vm').runInContext('class App {}; window.app = new App();', context);
+  loadBrowserScripts(context, 'public/js/science/thermal-chamber.js');
+  const app = context.app;
+  app.thermalChamberGame = { temperatureC: 20, lidClosed: false };
+  const status = { textContent: '' };
+  context.document = { getElementById: () => status };
+  app.updateThermalChamberDisplay = () => true;
+  assert.equal(app.saveThermalChamberComparison(), true);
+  assert.equal(status.textContent, 'Setting saved for comparison.');
+  app.thermalChamberGame.temperatureC = 120;
+  app.thermalChamberGame.lidClosed = true;
+  assert.equal(app.thermalChamberSnapshot.temperatureC, 20);
+  assert.equal(app.thermalChamberSnapshot.lidClosed, false);
+  assert.equal(app.clearThermalChamberComparison(), true);
+  assert.equal(status.textContent, 'Saved setting removed.');
+  assert.equal(app.saveThermalChamberComparison(), true);
+  app.renderThermalChamber = () => {};
+  app.startThermalChamber();
+  assert.equal(app.thermalChamberSnapshot, null);
+});

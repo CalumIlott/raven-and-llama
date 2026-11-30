@@ -93,3 +93,27 @@ test('particle model changes layout, moves, and stays informative with reduced m
   await setTemperature(page, 150);
   expect(await positions()).toEqual(gas);
 });
+
+test('thermal settings can be saved, compared, replaced and removed', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await setupApp(page);
+  await page.goto('/learning-centre/science');
+  await page.getByRole('button', { name: 'Open Thermal Chamber' }).click();
+  const save = page.getByRole('button', { name: 'Save setting for comparison' });
+  await save.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Replace saved setting' })).toBeFocused();
+  await expect(page.locator('#thermal-comparison-status')).toHaveText('Setting saved for comparison.');
+  await setTemperature(page, 120);
+  await page.getByRole('button', { name: 'Close cool lid' }).click();
+  await expect(page.locator('#thermal-comparison-saved')).toHaveText('20°C; Liquid water; cool lid open');
+  await expect(page.locator('#thermal-comparison-current')).toHaveText('120°C; Water vapour; cool lid closed');
+  await page.getByRole('button', { name: 'Replace saved setting' }).click();
+  await expect(page.locator('#thermal-comparison-saved')).toHaveText('120°C; Water vapour; cool lid closed');
+  await page.getByRole('button', { name: 'Remove saved setting' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#thermal-comparison')).toBeHidden();
+  await expect(page.locator('#thermal-comparison-status')).toHaveText('Saved setting removed.');
+  await expect(page.getByRole('button', { name: 'Save setting for comparison' })).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
