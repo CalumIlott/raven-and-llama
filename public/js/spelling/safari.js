@@ -4152,7 +4152,13 @@ Object.assign(App.prototype, {
             <span class="text-3xl" aria-hidden="true">🔠</span>
             <h3 class="font-ninja text-xl font-bold text-white mt-2">Word Builder</h3>
             <p class="text-sm text-slate-300 mt-1">Make smaller words from the letters of a big word by typing or tapping.</p>
-            <button data-action="word-builder-start" class="mt-4 rounded-xl bg-cyan-700 hover:bg-cyan-600 px-4 py-3 text-sm font-bold text-white">Play Word Builder</button>
+            <p class="text-sm text-slate-300 mt-1">Easy: 6–7 letters · Medium: 8–9 · Hard: 10–12</p>
+            <p class="spelling-activity-action mt-4 text-xs font-bold text-emerald-300">Choose your difficulty · Recommended: ${recommendedLabel}</p>
+            <div class="grid grid-cols-3 gap-2 mt-2" role="group" aria-label="Word Builder difficulty">
+              ${[recommendedDifficulty, ...['easy', 'medium', 'hard'].filter(level => level !== recommendedDifficulty)].map(difficulty => `
+                <button type="button" data-action="word-builder-start" data-difficulty="${difficulty}" data-profile-recommended="${difficulty === recommendedDifficulty}" class="rounded-xl bg-cyan-700 hover:bg-cyan-600 px-2 py-3 text-sm font-bold text-white" aria-label="Play Word Builder on ${difficulty}">${difficulty[0].toUpperCase() + difficulty.slice(1)}</button>
+              `).join('')}
+            </div>
           </section>
           <section class="spelling-activity-card text-left bg-slate-900 border-2 border-cyan-700 rounded-2xl p-5 shadow-lg">
             <span class="text-3xl" aria-hidden="true">🔤</span>

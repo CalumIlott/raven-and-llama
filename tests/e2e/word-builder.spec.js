@@ -4,8 +4,9 @@ const { setupApp } = require('./support');
 test('Word Builder accepts smaller words, enforces letter limits and avoids duplicates', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await setupApp(page);
+  await page.addInitScript(() => { Math.random = () => 0; });
   await page.goto('/learning-centre/spelling');
-  await page.getByRole('button', { name: 'Play Word Builder' }).click();
+  await page.getByRole('button', { name: 'Play Word Builder on medium' }).click();
   await expect(page.getByRole('heading', { name: 'Word Builder' })).toBeVisible();
   await expect(page.getByText('Big word:')).toContainText('BUTTERFLY');
   const input = page.getByLabel('Your smaller word');
@@ -47,10 +48,33 @@ test('Word Builder accepts smaller words, enforces letter limits and avoids dupl
   await page.getByRole('button', { name: 'Check word' }).click();
   await expect(page.getByLabel('Words found')).toContainText('fly');
   await page.getByRole('button', { name: 'New big word' }).click();
-  await expect(page.getByText('Big word:')).toContainText('RAINBOW');
+  await expect(page.getByText('Big word:')).toContainText('ELEPHANT');
   await expect(page.locator('#word-builder-count')).toHaveText('0');
   await expect(input).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Back to Spelling & Words' }).click();
   await expect(page.getByRole('heading', { name: 'Spelling & Words', exact: true })).toBeVisible();
+});
+
+
+test('Word Builder offers three levels and keeps new puzzles in the chosen level', async ({ page }) => {
+  await setupApp(page);
+  await page.addInitScript(() => { Math.random = () => 0; });
+  await page.goto('/learning-centre/spelling');
+  const group = page.getByRole('group', { name: 'Word Builder difficulty' });
+  for (const level of ['easy', 'medium', 'hard']) {
+    await expect(group.getByRole('button', { name: `Play Word Builder on ${level}` })).toBeVisible();
+  }
+  await group.getByRole('button', { name: 'Play Word Builder on easy' }).click();
+  await expect(page.getByText('Difficulty:', { exact: false })).toContainText('Easy');
+  await expect(page.getByText('Big word:')).toContainText('RAINBOW');
+  await page.getByRole('button', { name: 'New big word' }).click();
+  await expect(page.getByText('Difficulty:', { exact: false })).toContainText('Puzzle 2 of 35');
+  await expect(page.getByText('Big word:')).toContainText('PLANET');
+  await page.getByRole('button', { name: 'Back to Spelling & Words' }).click();
+  await page.getByRole('button', { name: 'Play Word Builder on hard' }).click();
+  await expect(page.getByText('Difficulty:', { exact: false })).toContainText('Hard');
+  await expect(page.getByText('Big word:')).toContainText('PLAYGROUND');
+  await page.getByRole('button', { name: 'New big word' }).click();
+  await expect(page.getByText('Big word:')).toContainText('BUTTERFLIES');
 });
