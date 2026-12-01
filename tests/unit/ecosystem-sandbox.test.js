@@ -113,3 +113,18 @@ test('saved pond snapshots are independent and survive reset only within the san
   app.showScienceEcosystemSandbox();
   assert.equal(app.ecosystemSandboxSnapshot, null);
 });
+
+test('population controls focus the enabled opposite action at a limit', () => {
+  const context = createEcosystemContext();
+  const app = context.app;
+  app.showScienceEcosystemSandbox();
+  const focus = [];
+  app.renderScienceEcosystemSandbox = selector => focus.push(selector);
+  app.adjustScienceEcosystemPopulation('kingfishers', -1);
+  assert.match(focus.at(-1), /data-delta="1"/);
+  app.adjustScienceEcosystemPopulation('kingfishers', 1);
+  assert.match(focus.at(-1), /data-delta="1"/);
+  app.adjustScienceEcosystemPopulation('algae', -1);
+  app.adjustScienceEcosystemPopulation('algae', 1);
+  assert.match(focus.at(-1), /data-delta="-1"/);
+});
