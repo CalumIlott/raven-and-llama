@@ -149,3 +149,42 @@ test('an absent population cannot spontaneously reappear in the next day', () =>
   assert.equal(app.ecosystemSandboxGame.populations.fish, 0);
   assert.equal(app.ecosystemSandboxGame.challengeFailed, true);
 });
+
+test('optional predictions compare the chosen group with the next model day', () => {
+  const context = createEcosystemContext();
+  const app = context.app;
+  app.showScienceEcosystemSandbox();
+  assert.equal(app.setScienceEcosystemPrediction('speciesId', 'algae'), true);
+  assert.equal(app.setScienceEcosystemPrediction('direction', 'decrease'), true);
+  assert.equal(app.setScienceEcosystemPrediction('speciesId', 'unknown'), false);
+  assert.equal(app.setScienceEcosystemPrediction('direction', 'explode'), false);
+  app.advanceScienceEcosystemDay();
+  const result = app.ecosystemSandboxGame.lastPrediction;
+  assert.deepEqual({ ...result }, { speciesId: 'algae', direction: 'decrease', observed: 'decrease', before: 12, after: 11, day: 1 });
+  assert.equal(app.ecosystemSandboxGame.prediction.speciesId, '');
+  assert.equal(app.ecosystemSandboxGame.prediction.direction, '');
+  assert.match(context.main.innerHTML, /Your prediction/);
+  assert.match(context.main.innerHTML, /12.*11/);
+  app.advanceScienceEcosystemDay();
+  assert.equal(app.ecosystemSandboxGame.lastPrediction, null);
+  app.setScienceEcosystemPrediction('speciesId', 'fish');
+  app.resetScienceEcosystemSandbox();
+  assert.equal(app.ecosystemSandboxGame.prediction.speciesId, '');
+});
+
+test('incomplete predictions are skipped and steady results are compared accurately', () => {
+  const context = createEcosystemContext();
+  const app = context.app;
+  app.showScienceEcosystemSandbox();
+  assert.equal(app.setScienceEcosystemPrediction('unknown', 'fish'), false);
+  app.setScienceEcosystemPrediction('speciesId', 'fish');
+  app.advanceScienceEcosystemDay();
+  assert.equal(app.ecosystemSandboxGame.lastPrediction, null);
+  assert.equal(app.ecosystemSandboxGame.prediction.speciesId, '');
+  app.setScienceEcosystemPrediction('speciesId', 'fish');
+  app.setScienceEcosystemPrediction('direction', 'steady');
+  app.advanceScienceEcosystemDay();
+  assert.equal(app.ecosystemSandboxGame.lastPrediction.observed, 'steady');
+  assert.equal(app.ecosystemSandboxGame.lastPrediction.before, 2);
+  assert.equal(app.ecosystemSandboxGame.lastPrediction.after, 2);
+});

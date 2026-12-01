@@ -517,6 +517,9 @@ class App {
         this.renderParentAnalytics(rangeDays);
       }
     }
+    if (event.target.dataset.action === 'ecosystem-sandbox-prediction') {
+      this.setScienceEcosystemPrediction(event.target.dataset.field, event.target.value);
+    }
     if (event.target.dataset.action === 'geography-country-picker') {
       this.selectGeographyCountry(event.target.value);
     }
