@@ -148,3 +148,18 @@ test('Food Chains uses ActivityEngine retry and records completion once across a
   assert.equal(app.nextFoodChain(), false);
   assert.equal(context.activityScores.length, 1);
 });
+
+test('Food Chains requests meaningful focus after keyboard interactions', () => {
+  const context = createFoodChainsContext();
+  const app = context.app;
+  app.startFoodChainsActivity(() => 0);
+  const requests = [];
+  app.renderFoodChainsActivity = selector => requests.push(selector);
+  const organism = app.foodChainsGame.chains[0].organisms[0];
+  app.selectFoodChainOrganism(organism.id);
+  assert.match(requests.at(-1), new RegExp(organism.id));
+  app.placeSelectedFoodChainOrganism(0);
+  assert.match(requests.at(-1), /position-index="0"/);
+  app.clearFoodChain();
+  assert.equal(requests.at(-1), '[data-food-chain-organism-id]');
+});

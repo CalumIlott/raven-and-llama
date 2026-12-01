@@ -84,6 +84,7 @@ test('keyboard learners can correct a food chain, complete all examples, and rec
   }
 
   await expect(page.getByRole('heading', { name: 'Food Chains Complete!', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Food Chains Complete!', exact: true })).toBeFocused();
   expect(await page.evaluate(() => ({
     status: window.app.foodChainsActivityEngine.status,
     progressRecorded: window.app.foodChainsActivityEngine.progressRecorded,
@@ -146,4 +147,59 @@ test('organisms can be dragged into positions with shared drag feedback', async 
     dropEffect: 'move'
   });
   await expect(firstPosition).toContainText(producerName);
+});
+
+test('Food Chains retains keyboard focus through selecting and placing organisms', async ({ page }) => {
+  await openFoodChains(page);
+  const first = page.locator('[data-food-chain-organism-id]').first();
+  await expect(first).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(first).toBeFocused();
+  const firstPosition = page.locator('[data-food-chain-position-index="0"]');
+  for (let i = 0; i < 20 && !await firstPosition.evaluate(element => element === document.activeElement); i++) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(firstPosition).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(firstPosition).toBeFocused();
+  await expect(firstPosition).not.toContainText('Empty');
+  const clear = page.getByRole('button', { name: 'Clear chain' });
+  for (let i = 0; i < 20 && !await clear.evaluate(element => element === document.activeElement); i++) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(clear).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(first).toBeFocused();
+  await expect(firstPosition).toContainText('Empty');
+  const focusByTab = async locator => {
+    for (let i = 0; i < 80 && !await locator.evaluate(element => element === document.activeElement); i++) {
+      await page.keyboard.press('Tab');
+    }
+    await expect(locator).toBeFocused();
+  };
+  const ids = await page.evaluate(() => window.app.foodChainsGame.chains[0].organisms.map(item => item.id));
+  const arrange = async order => {
+    for (const [index, id] of order.entries()) {
+      const card = page.locator(`[data-food-chain-organism-id="${id}"]`);
+      const slot = page.locator(`[data-food-chain-position-index="${index}"]`);
+      await focusByTab(card);
+      await page.keyboard.press('Enter');
+      await expect(card).toBeFocused();
+      await focusByTab(slot);
+      await page.keyboard.press('Enter');
+      await expect(slot).toBeFocused();
+    }
+    await focusByTab(page.getByRole('button', { name: 'Check Food Chain' }));
+    await page.keyboard.press('Enter');
+  };
+  await arrange([...ids].reverse());
+  await expect(page.locator('#food-chains-feedback')).toBeFocused();
+  await focusByTab(page.getByRole('button', { name: 'Clear chain' }));
+  await page.keyboard.press('Enter');
+  await expect(first).toBeFocused();
+  await arrange(ids);
+  const next = page.getByRole('button', { name: 'Next Food Chain' });
+  await expect(next).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-food-chain-organism-id]').first()).toBeFocused();
 });
