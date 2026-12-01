@@ -44,7 +44,7 @@ test('one simulated day applies the documented food-web rules and stays within b
   assert.deepEqual({ ...firstDay }, { algae: 11, tadpoles: 3, fish: 2, kingfishers: 1 });
   assert.deepEqual({ ...sandbox.advanceDay(firstDay) }, { algae: 10, tadpoles: 3, fish: 2, kingfishers: 1 });
   assert.deepEqual({ ...sandbox.advanceDay({ algae: 1, tadpoles: 12, fish: 0, kingfishers: 0 }) }, {
-    algae: 0, tadpoles: 12, fish: 1, kingfishers: 0
+    algae: 0, tadpoles: 12, fish: 0, kingfishers: 0
   });
   assert.equal(sandbox.advanceDay({ algae: -1, tadpoles: 0, fish: 0, kingfishers: 0 }), null);
 });
@@ -127,4 +127,25 @@ test('population controls focus the enabled opposite action at a limit', () => {
   app.adjustScienceEcosystemPopulation('algae', -1);
   app.adjustScienceEcosystemPopulation('algae', 1);
   assert.match(focus.at(-1), /data-delta="-1"/);
+});
+
+test('an absent population cannot spontaneously reappear in the next day', () => {
+  const context = createEcosystemContext();
+  const sandbox = context.EcosystemSandbox;
+  const cases = {
+    algae: { algae: 0, tadpoles: 0, fish: 0, kingfishers: 0 },
+    tadpoles: { algae: 12, tadpoles: 0, fish: 0, kingfishers: 0 },
+    fish: { algae: 12, tadpoles: 3, fish: 0, kingfishers: 0 },
+    kingfishers: { algae: 12, tadpoles: 3, fish: 3, kingfishers: 0 }
+  };
+  for (const [species, start] of Object.entries(cases)) {
+    assert.equal(sandbox.advanceDay(start)[species], 0, `${species} cannot reproduce from zero`);
+  }
+  const app = context.app;
+  app.showScienceEcosystemSandbox();
+  app.adjustScienceEcosystemPopulation('fish', -1);
+  app.adjustScienceEcosystemPopulation('fish', -1);
+  app.advanceScienceEcosystemDay();
+  assert.equal(app.ecosystemSandboxGame.populations.fish, 0);
+  assert.equal(app.ecosystemSandboxGame.challengeFailed, true);
 });
