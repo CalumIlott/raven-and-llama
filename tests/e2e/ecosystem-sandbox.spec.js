@@ -79,3 +79,21 @@ test('pond snapshots let learners compare a changed run and reset', async ({ pag
   await expect(page.getByRole('button', { name: 'Save snapshot for comparison' })).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test('pond population controls keep keyboard focus at both limits', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await setupApp(page);
+  await page.goto('/learning-centre/science/ecosystem');
+  const remove = page.getByRole('button', { name: 'Remove one kingfisher group' });
+  const add = page.getByRole('button', { name: 'Add one kingfisher group' });
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(add).toBeFocused();
+  await expect(page.locator('.ecosystem-species--kingfishers output')).toHaveText('0');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Enter');
+  await expect(remove).toBeFocused();
+  await expect(page.locator('.ecosystem-species--kingfishers output')).toHaveText('12');
+  await page.keyboard.press('Enter');
+  await expect(remove).toBeFocused();
+  await expect(page.locator('.ecosystem-species--kingfishers output')).toHaveText('11');
+});

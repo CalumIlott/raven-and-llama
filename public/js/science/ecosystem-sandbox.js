@@ -139,7 +139,9 @@ Object.assign(App.prototype, {
     game.populations = populations;
     recordEcosystemSandboxTimeline(game);
     game.message = `${ECOSYSTEM_SANDBOX_SPECIES.find(species => species.id === speciesId).name}: ${populations[speciesId]} groups.`;
-    this.renderScienceEcosystemSandbox(`[data-action="ecosystem-sandbox-adjust"][data-species-id="${speciesId}"][data-delta="${delta}"]`);
+    const focusDelta = (delta < 0 && populations[speciesId] === 0) ||
+      (delta > 0 && populations[speciesId] === ECOSYSTEM_SANDBOX_MAX_POPULATION) ? -delta : delta;
+    this.renderScienceEcosystemSandbox(`[data-action="ecosystem-sandbox-adjust"][data-species-id="${speciesId}"][data-delta="${focusDelta}"]`);
     return true;
   },
 
