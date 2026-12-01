@@ -97,3 +97,20 @@ test('pond population controls keep keyboard focus at both limits', async ({ pag
   await expect(remove).toBeFocused();
   await expect(page.locator('.ecosystem-species--kingfishers output')).toHaveText('11');
 });
+
+test('an absent fish population stays absent until it is reintroduced', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await setupApp(page);
+  await page.goto('/learning-centre/science/ecosystem');
+  await page.getByRole('button', { name: 'Remove one kingfisher group' }).click();
+  const removeFish = page.getByRole('button', { name: 'Remove one fish group' });
+  await removeFish.click();
+  await removeFish.click();
+  await page.getByRole('button', { name: 'Advance one day' }).click();
+  await expect(page.locator('.ecosystem-species--fish output')).toHaveText('0');
+  await expect(page.locator('.ecosystem-timeline__point--fish').last()).toHaveAttribute('data-population', '0');
+  await expect(page.locator('.ecosystem-rules')).toContainText('A group at zero cannot reproduce until a learner adds it back.');
+  await page.getByRole('button', { name: 'Add one fish group' }).click();
+  await expect(page.locator('.ecosystem-species--fish output')).toHaveText('1');
+  await expect(page.getByRole('button', { name: 'Add one fish group' })).toBeFocused();
+});

@@ -91,13 +91,13 @@ function advanceEcosystemSandboxDay(populations) {
     !Number.isInteger(populations[species.id]) || populations[species.id] < 0 || populations[species.id] > ECOSYSTEM_SANDBOX_MAX_POPULATION
   )) return null;
 
-  const algaeGrowth = 2;
+  const algaeGrowth = populations.algae > 0 ? 2 : 0;
   const algaeEaten = Math.min(3, populations.tadpoles);
-  const tadpoleBirths = populations.algae >= 3 ? 1 : populations.algae === 0 ? -1 : 0;
+  const tadpoleBirths = populations.tadpoles > 0 && populations.algae >= 3 ? 1 : populations.algae === 0 ? -1 : 0;
   const tadpolesEaten = populations.fish > 0 ? 1 : 0;
-  const fishBirths = populations.tadpoles >= 2 ? 1 : populations.tadpoles === 0 ? -1 : 0;
+  const fishBirths = populations.fish > 0 && populations.tadpoles >= 2 ? 1 : populations.tadpoles === 0 ? -1 : 0;
   const fishEaten = populations.kingfishers > 0 ? 1 : 0;
-  const kingfisherBirths = populations.fish >= 3 ? 1 : populations.fish === 0 ? -1 : 0;
+  const kingfisherBirths = populations.kingfishers > 0 && populations.fish >= 3 ? 1 : populations.fish === 0 ? -1 : 0;
 
   return {
     algae: Math.max(0, Math.min(ECOSYSTEM_SANDBOX_MAX_POPULATION, populations.algae + algaeGrowth - algaeEaten)),
@@ -281,10 +281,11 @@ Object.assign(App.prototype, {
         <details class="ecosystem-rules">
           <summary>How this simplified model works</summary>
           <ul>
-            <li>Algae gains two groups from sunlight and tadpoles eat up to three groups each day.</li>
+            <li>When present, algae gains two groups from sunlight and tadpoles eat up to three groups each day.</li>
             <li>Tadpoles gain one group when at least three algae groups are present; fish eat one tadpole group when fish are present.</li>
             <li>Fish gain one group when at least two tadpole groups are present; kingfishers eat one fish group when kingfishers are present.</li>
             <li>Kingfishers gain one group when at least three fish groups are present. Every population is limited to twelve groups.</li>
+            <li>A group at zero cannot reproduce until a learner adds it back.</li>
           </ul>
           <p>This is a simplified learning model, not a prediction of a real pond. Real food webs have more species and changing conditions.</p>
           <a href="https://education.nationalgeographic.org/resource/food-web/" target="_blank" rel="noopener noreferrer">Read about food webs at National Geographic Education</a>
