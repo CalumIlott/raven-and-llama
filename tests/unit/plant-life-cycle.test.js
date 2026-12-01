@@ -113,3 +113,15 @@ test('incorrect sequences give stage-relationship feedback and correct retries e
   assert.equal(app.submitPlantLifeCycleAnswer(), false);
   assert.equal(context.profile.stars, 0);
 });
+
+test('plant life cycle requests meaningful focus after stage interactions', () => {
+  const context = createPlantLifeCycleContext();
+  const app = context.app;
+  app.startPlantLifeCycleActivity();
+  const requests = [];
+  app.renderPlantLifeCycleActivity = selector => requests.push(selector);
+  app.selectPlantLifeCycleStage('seed');
+  assert.equal(requests.at(-1), '[data-cycle-stage-id="seed"]');
+  app.placeSelectedPlantLifeCycleStage(0);
+  assert.equal(requests.at(-1), '[data-cycle-position-index="0"]');
+});

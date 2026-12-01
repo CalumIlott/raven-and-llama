@@ -131,7 +131,7 @@ Object.assign(App.prototype, {
         pointsPerCorrect: PLANT_LIFE_CYCLE_STAGES.length
       }
     });
-    this.renderPlantLifeCycleActivity();
+    this.renderPlantLifeCycleActivity('[data-cycle-stage-id]');
   },
 
   selectPlantLifeCycleStage(stageId) {
@@ -140,7 +140,7 @@ Object.assign(App.prototype, {
     if (!game || game.complete) return false;
     if (!stage) {
       game.message = 'Choose one of the stages in the tray.';
-      this.renderPlantLifeCycleActivity();
+      this.renderPlantLifeCycleActivity('[data-cycle-stage-id]');
       return false;
     }
 
@@ -149,7 +149,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = `${stage.name} selected. Choose a position or drag the stage to a slot.`;
-    this.renderPlantLifeCycleActivity();
+    this.renderPlantLifeCycleActivity(`[data-cycle-stage-id="${stage.id}"]`);
     return true;
   },
 
@@ -158,7 +158,7 @@ Object.assign(App.prototype, {
     if (!game || !game.selectedStageId) {
       if (game) {
         game.message = 'Choose a stage before choosing a position.';
-        this.renderPlantLifeCycleActivity();
+        this.renderPlantLifeCycleActivity('[data-cycle-stage-id]');
       }
       return false;
     }
@@ -171,7 +171,7 @@ Object.assign(App.prototype, {
     const placements = placePlantLifeCycleStage(game.placements, stageId, positionIndex);
     if (!placements) {
       game.message = 'That stage could not be placed. Choose a stage from the tray and try again.';
-      this.renderPlantLifeCycleActivity();
+      this.renderPlantLifeCycleActivity('[data-cycle-stage-id]');
       return false;
     }
 
@@ -182,7 +182,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = `${stage.name} placed in Position ${positionIndex + 1}.`;
-    this.renderPlantLifeCycleActivity();
+    this.renderPlantLifeCycleActivity(`[data-cycle-position-index="${positionIndex}"]`);
     return true;
   },
 
@@ -191,7 +191,7 @@ Object.assign(App.prototype, {
     if (!game || game.complete) return false;
     if (!isCompletePlantLifeCyclePlacement(game.placements)) {
       game.message = 'Place each life-cycle stage once before checking the sequence.';
-      this.renderPlantLifeCycleActivity();
+      this.renderPlantLifeCycleActivity('[data-cycle-stage-id]');
       return false;
     }
     if (this.plantLifeCycleActivityEngine.answered &&
@@ -204,7 +204,7 @@ Object.assign(App.prototype, {
       game.lastAnswerCorrect = false;
       game.mismatches = getPlantLifeCycleMismatches(game.placements);
       game.message = '';
-      this.renderPlantLifeCycleActivity();
+      this.renderPlantLifeCycleActivity('#plant-life-cycle-feedback');
       return false;
     }
 
@@ -212,11 +212,11 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = true;
     game.complete = true;
     this.updateHeader();
-    this.renderPlantLifeCycleActivity();
+    this.renderPlantLifeCycleActivity('#plant-life-cycle-complete-title');
     return true;
   },
 
-  renderPlantLifeCycleActivity() {
+  renderPlantLifeCycleActivity(focusSelector = null) {
     const main = document.getElementById('app-main');
     const game = this.plantLifeCycleGame;
     if (!main || !game) return;
@@ -233,7 +233,7 @@ Object.assign(App.prototype, {
           <section class="play-question-card science-result-card bg-slate-900 border-2 border-emerald-500/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
             <div class="text-6xl mb-4" aria-hidden="true">🌱</div>
             <p class="text-xs uppercase tracking-widest text-emerald-300 font-bold">Science Lab</p>
-            <h1 class="font-ninja text-3xl text-white font-bold mt-1">Plant Life Cycle Complete!</h1>
+            <h1 id="plant-life-cycle-complete-title" tabindex="-1" class="font-ninja text-3xl text-white font-bold mt-1">Plant Life Cycle Complete!</h1>
             <p class="text-slate-300 mt-3">You arranged all six stages and earned ⭐ ${PLANT_LIFE_CYCLE_STAGES.length} stars.</p>
             <ol class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 text-left" aria-label="Correct plant life cycle order">
               ${PLANT_LIFE_CYCLE_STAGES.map(stage => `
@@ -251,6 +251,7 @@ Object.assign(App.prototype, {
           </section>
         </div>
       `;
+      if (focusSelector) main.querySelector?.(focusSelector)?.focus?.();
       return;
     }
 
@@ -319,7 +320,7 @@ Object.assign(App.prototype, {
           </div>
           <p id="plant-life-cycle-status" role="status" aria-live="polite" class="text-sm text-sky-200 min-h-6 mb-3">${game.message}</p>
           ${game.lastAnswerCorrect === false ? `
-            <div id="plant-life-cycle-feedback" role="status" aria-live="polite" class="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 mb-4 text-amber-100">
+            <div id="plant-life-cycle-feedback" tabindex="-1" role="status" aria-live="polite" class="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 mb-4 text-amber-100">
               <p class="font-bold">Not quite. Use these stage relationships to adjust the sequence:</p>
               <ul class="list-disc pl-5 mt-2">
                 ${game.mismatches.map(mismatch => `<li>Position ${mismatch.position}: ${mismatch.explanation}</li>`).join('')}
@@ -334,6 +335,7 @@ Object.assign(App.prototype, {
       </div>
     `;
 
+    if (focusSelector) main.querySelector?.(focusSelector)?.focus?.();
     main.querySelectorAll('[data-cycle-stage-id]').forEach(button => {
       button.addEventListener('dragstart', event => {
         if (!event.dataTransfer) return;
@@ -348,7 +350,7 @@ Object.assign(App.prototype, {
         const stageId = event.dataTransfer?.getData('text/plain');
         if (!stageId) {
           game.message = 'Choose a stage card before dragging it into position.';
-          this.renderPlantLifeCycleActivity();
+          this.renderPlantLifeCycleActivity('[data-cycle-stage-id]');
           return;
         }
         this.placePlantLifeCycleStage(stageId, Number(position.dataset.cyclePositionIndex));
