@@ -114,3 +114,32 @@ test('an absent fish population stays absent until it is reintroduced', async ({
   await expect(page.locator('.ecosystem-species--fish output')).toHaveText('1');
   await expect(page.getByRole('button', { name: 'Add one fish group' })).toBeFocused();
 });
+
+test('optional pond prediction compares a chosen group with the next model day', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await setupApp(page);
+  await page.goto('/learning-centre/science/ecosystem');
+  const section = page.getByRole('region', { name: 'Predict the next day' });
+  const population = section.getByLabel('Population group');
+  const change = section.getByLabel('Expected change');
+  await population.focus();
+  await population.selectOption('algae');
+  await expect(population).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(change).toBeFocused();
+  await change.selectOption('increase');
+  await expect(change).toBeFocused();
+  await page.getByRole('button', { name: 'Remove one algae group' }).click();
+  await expect(section.getByLabel('Population group')).toHaveValue('algae');
+  await expect(section.getByLabel('Expected change')).toHaveValue('increase');
+  await page.getByRole('button', { name: 'Advance one day' }).click();
+  await expect(section).toContainText('Your prediction for Algae on day 1: increase');
+  await expect(section).toContainText('model showed decrease (11 to 10 groups)');
+  await expect(page.locator('#ecosystem-status')).toContainText('Prediction for Algae: increase; model result: decrease');
+  await expect(section.getByLabel('Population group')).toHaveValue('');
+  await page.getByRole('button', { name: 'Advance one day' }).click();
+  await expect(section).not.toContainText('Your prediction for');
+  await page.getByRole('button', { name: 'Reset pond' }).click();
+  await expect(section.getByLabel('Expected change')).toHaveValue('');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

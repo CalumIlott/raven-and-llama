@@ -15,6 +15,8 @@ function createEcosystemSandboxState() {
     timeline: [{ day: 0, populations: { ...populations } }],
     day: 0,
     challengeFailed: false,
+    prediction: { speciesId: '', direction: '' },
+    lastPrediction: null,
     message: 'Adjust the pond, then advance one day. Keep every group present for five days.'
   };
 }
@@ -145,12 +147,31 @@ Object.assign(App.prototype, {
     return true;
   },
 
+  setScienceEcosystemPrediction(field, value) {
+    const game = this.ecosystemSandboxGame;
+    if (!game || game.day >= ECOSYSTEM_SANDBOX_DAYS) return false;
+    const options = field === 'speciesId' ? ECOSYSTEM_SANDBOX_SPECIES.map(species => species.id)
+      : field === 'direction' ? ['increase', 'decrease', 'steady'] : null;
+    if (!options || (value !== '' && !options.includes(value))) return false;
+    game.prediction[field] = value;
+    return true;
+  },
+
   advanceScienceEcosystemDay() {
     const game = this.ecosystemSandboxGame;
     if (!game || game.day >= ECOSYSTEM_SANDBOX_DAYS) return false;
     const before = game.populations;
     const after = advanceEcosystemSandboxDay(before);
     if (!after) return false;
+    const prediction = game.prediction;
+    game.lastPrediction = prediction.speciesId && prediction.direction ? {
+      speciesId: prediction.speciesId,
+      direction: prediction.direction,
+      observed: after[prediction.speciesId] > before[prediction.speciesId] ? 'increase'
+        : after[prediction.speciesId] < before[prediction.speciesId] ? 'decrease' : 'steady',
+      before: before[prediction.speciesId], after: after[prediction.speciesId], day: game.day + 1
+    } : null;
+    game.prediction = { speciesId: '', direction: '' };
     game.day += 1;
     game.populations = after;
     recordEcosystemSandboxTimeline(game);
@@ -167,6 +188,11 @@ Object.assign(App.prototype, {
         : 'Five days complete. At least one group disappeared; reset and try a different balance.';
     } else {
       game.message = changes.length ? `Day ${game.day}: ${changes.join('; ')}.` : `Day ${game.day}: populations stayed steady.`;
+    }
+    if (game.lastPrediction) {
+      const result = game.lastPrediction;
+      const species = ECOSYSTEM_SANDBOX_SPECIES.find(item => item.id === result.speciesId);
+      game.message += ` Prediction for ${species.name}: ${result.direction}; model result: ${result.observed} (${result.before} to ${result.after}).`;
     }
     this.renderScienceEcosystemSandbox(game.day >= ECOSYSTEM_SANDBOX_DAYS
       ? '[data-action="ecosystem-sandbox-reset"]'
@@ -202,6 +228,10 @@ Object.assign(App.prototype, {
     main.dataset.page = 'science-ecosystem';
     const finished = game.day >= ECOSYSTEM_SANDBOX_DAYS;
     const reached = isEcosystemSandboxGoalReached(game);
+    const prediction = game.prediction;
+    const lastPrediction = game.lastPrediction;
+    const predictionResult = lastPrediction ? `
+      <p class="ecosystem-prediction__result">Your prediction for ${ECOSYSTEM_SANDBOX_SPECIES.find(species => species.id === lastPrediction.speciesId).name} on day ${lastPrediction.day}: <strong>${lastPrediction.direction}</strong>. The model showed <strong>${lastPrediction.observed}</strong> (${lastPrediction.before} to ${lastPrediction.after} groups).</p>` : '';
     const snapshot = this.ecosystemSandboxSnapshot;
     const comparison = snapshot ? `
       <section class="ecosystem-comparison" aria-labelledby="ecosystem-comparison-title">
@@ -263,6 +293,27 @@ Object.assign(App.prototype, {
 
         <section class="ecosystem-populations" aria-label="Pond populations">
           ${groupCards}
+        </section>
+
+        <section class="ecosystem-prediction" aria-labelledby="ecosystem-prediction-title">
+          <h2 id="ecosystem-prediction-title">Predict the next day</h2>
+          <p>Optional: choose a group and predict how its population will change when you advance one day. Adjusting the pond changes the starting point.</p>
+          <div class="ecosystem-prediction__controls">
+            <label>Population group
+              <select data-action="ecosystem-sandbox-prediction" data-field="speciesId" ${finished ? 'disabled' : ''}>
+                <option value="">Choose a group</option>
+                ${ECOSYSTEM_SANDBOX_SPECIES.map(species => `<option value="${species.id}" ${prediction.speciesId === species.id ? 'selected' : ''}>${species.name}</option>`).join('')}
+              </select>
+            </label>
+            <label>Expected change
+              <select data-action="ecosystem-sandbox-prediction" data-field="direction" ${finished ? 'disabled' : ''}>
+                <option value="">Choose a change</option>
+                ${[['increase', 'Increase'], ['decrease', 'Decrease'], ['steady', 'Stay steady']].map(([value, label]) => `<option value="${value}" ${prediction.direction === value ? 'selected' : ''}>${label}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          ${predictionResult}
+          <p>This is a simplified model, not a prediction of a real pond.</p>
         </section>
 
         ${renderEcosystemSandboxTimeline(game)}
