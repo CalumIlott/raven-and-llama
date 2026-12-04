@@ -241,7 +241,7 @@ Object.assign(App.prototype, {
     toggle.setAttribute('aria-label', state.panelOpen
       ? 'Close Raven & Llama helper'
       : 'Open Raven & Llama helper');
-    toggleLabel.textContent = state.panelOpen ? 'Close helper' : 'Need a hand?';
+    toggleLabel.textContent = state.panelOpen ? 'Close' : 'Help';
     hintButton.hidden = !engine;
     hintButton.disabled = Boolean(state.hint);
     hintButton.textContent = state.hint ? 'Hint shown' : 'Get a hint';
