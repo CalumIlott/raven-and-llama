@@ -121,3 +121,11 @@ Virtual Laboratory completion records exploration points and participation, not 
 ## Contributing
 
 Follow the repository rules in [agents.md](agents.md). Each unit of work should be a separate, focused commit on a feature branch and merged into `main` through a pull request.
+
+### Recipe API
+
+`GET /api/recipes` returns public recipes and, when signed in, the current account's private recipes. `POST /api/recipes` creates a recipe; `PUT /api/recipes/:id` replaces one and `DELETE /api/recipes/:id` removes one. Mutations require the owner's authenticated session; the server determines ownership. Account deletion also deletes its recipes. These endpoints return `Cache-Control: no-store`.
+
+A recipe JSON object contains `title`, `category`, `ingredients`, `instructions`, `notes`, `servings`, `time`, `sourceUrl`, `photo` (a small JPEG, PNG, or WebP data URL, or an empty string), and boolean `public`. Ingredients and instructions are newline-separated text. `sourceUrl` is an optional HTTP(S) link to the original recipe. Text fields may be empty except title, ingredients and instructions. Requests are limited to 128 KiB; images are limited to 90,000 characters. Clients should resize images before submission. Never include an account ID: ownership comes from the session.
+
+Cloudflare deployments must apply migration `0003_recipes.sql` to each D1 database before deploying this version.
