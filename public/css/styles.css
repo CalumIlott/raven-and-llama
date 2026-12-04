@@ -5300,3 +5300,48 @@ html.theme-light #app-main[data-page="science-virtual-lab"] .lab-investigation-a
 .ecosystem-prediction__controls select { width: 100%; min-width: 0; min-height: 44px; padding: .5rem; border: 2px solid #6ee7b7; border-radius: .5rem; background: #fff; color: #052e2b; }
 .ecosystem-prediction__controls select:focus-visible { outline: 3px solid #fcd34d; outline-offset: 2px; }
 html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecfdf5; color: #052e2b; }
+
+/* The Nest Kitchen */
+.nest-home-card { background: linear-gradient(135deg, #24493b, #142d26); border: 1px solid #567660; color: #ffdf9a; }
+.nest-shell { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 5rem; color: #233a30; }
+.nest-back { color: #336c50; font-weight: 700; margin-bottom: 1.25rem; }
+.nest-hero { display: flex; align-items: center; gap: 1.5rem; border-radius: 24px; padding: 2rem; background: #24493b; color: #fff8e9; }
+.nest-hero img { width: 130px; height: 130px; border-radius: 24px; }
+.nest-hero h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.1; font-weight: 700; margin: .3rem 0 .6rem; }
+.nest-eyebrow { color: #b57923; text-transform: uppercase; letter-spacing: .09em; font-size: .75rem; font-weight: 800; }
+.nest-hero .nest-eyebrow { color: #f6cb81; }
+.nest-toolbar { display: flex; gap: 1rem; justify-content: space-between; align-items: center; margin: 2rem 0 1rem; }
+.nest-toolbar h2, .nest-panel h2 { font-size: 1.6rem; font-weight: 700; }
+.nest-toolbar p { color: #596d62; }
+.nest-primary { background: #285a43; color: white; border-radius: 10px; padding: .7rem 1rem; font-weight: 700; }
+.nest-primary:hover { background: #193d2c; }
+.nest-primary:disabled { opacity: .6; }
+.nest-search, .nest-panel label { display: block; font-weight: 700; margin: 1rem 0; }
+.nest-search input, .nest-panel input:not([type=checkbox]):not([type=file]), .nest-panel textarea { display: block; width: 100%; border: 1px solid #aebfb1; background: white; color: #172c21; border-radius: 9px; padding: .7rem; margin-top: .35rem; font-weight: 400; }
+.nest-panel label span { font-weight: 400; font-size: .85rem; }
+.nest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
+.nest-card { display: block; text-align: left; border: 1px solid #ccdbcf; background: #fffdf8; border-radius: 16px; overflow: hidden; color: #233a30; }
+.nest-card:hover { border-color: #428663; box-shadow: 0 6px 20px #193d2c22; }
+.nest-card img, .nest-card-placeholder { display: block; width: 100%; height: 140px; object-fit: cover; background: #e8efe1; }
+.nest-card-placeholder { text-align: center; font-size: 3.5rem; padding: 1.5rem; }
+.nest-card-body { display: grid; gap: .4rem; padding: 1rem; }
+.nest-card-body small { color: #8e5e1b; font-weight: 700; }
+.nest-card-body strong { font-size: 1.2rem; }
+.nest-panel { margin-top: 2rem; padding: 1.5rem; border-radius: 18px; border: 1px solid #cbd9cb; background: #fffdf8; color: #233a30; }
+.nest-panel h3 { font-weight: 700; font-size: 1.15rem; margin-top: 1.25rem; }
+.nest-panel a { color: #235f42; text-decoration: underline; }
+.nest-panel details { background: #eef4e9; padding: 1rem; border-radius: 10px; margin: 1rem 0; }
+.nest-panel summary { cursor: pointer; font-weight: 700; }
+.nest-panel details button, .nest-close, .nest-cancel, .nest-delete { border: 1px solid #8ba795; padding: .55rem .9rem; border-radius: 9px; font-weight: 700; }
+.nest-close { float: right; }
+.nest-delete { color: #a32c2c; border-color: #d09e9e; }
+.nest-pre { white-space: pre-wrap; }
+.nest-detail-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin: 1rem 0; }
+.nest-actions, .nest-form-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
+.nest-form-row label { flex: 1 1 180px; }
+#nest-error { color: #a32c2c; }
+.theme-dark .nest-shell { color: #edf6ed; }
+.theme-dark .nest-toolbar p { color: #c2d0c4; }
+.theme-dark .nest-back { color: #a5d6b7; }
+@media (max-width: 560px) { .nest-hero { padding: 1.2rem; gap: 1rem; } .nest-hero img { width: 78px; height: 78px; } .nest-toolbar { align-items: flex-start; flex-direction: column; } }
+#app-main[data-page="home"] .nest-home-card { background: linear-gradient(135deg, #24493b, #142d26); border-color: #567660; color: #ffdf9a; }

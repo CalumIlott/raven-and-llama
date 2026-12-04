@@ -245,6 +245,15 @@ test('local Worker enforces account boundaries, rate limits, and security header
   });
   assert.equal(otherRegister.status, 201);
   const otherCookie = otherRegister.headers.get('set-cookie').split(';', 1)[0];
+  const workerRecipe = { title: 'Worker Soup', category: 'Dinner', ingredients: 'carrots', instructions: 'Cook', notes: '', servings: '2', time: '30 min', sourceUrl: 'https://example.com/soup', photo: '', public: false };
+  const recipeResponse = await fetch(`${baseUrl}/api/recipes`, { method: 'POST', headers: { Origin: baseUrl, Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(workerRecipe) });
+  assert.equal(recipeResponse.status, 201);
+  const recipeId = (await recipeResponse.json()).recipe.id;
+  assert.equal((await (await fetch(`${baseUrl}/api/recipes`, { headers: { Cookie: otherCookie } })).json()).recipes.length, 0);
+  assert.equal((await fetch(`${baseUrl}/api/recipes/${recipeId}`, { method: 'PUT', headers: { Origin: baseUrl, Cookie: otherCookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...workerRecipe, public: true }) })).status, 404);
+  assert.equal((await fetch(`${baseUrl}/api/recipes/${recipeId}`, { method: 'PUT', headers: { Origin: baseUrl, Cookie: cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...workerRecipe, public: true }) })).status, 200);
+  assert.equal((await (await fetch(`${baseUrl}/api/recipes`)).json()).recipes[0].sourceUrl, workerRecipe.sourceUrl);
+  assert.equal((await fetch(`${baseUrl}/api/recipes/${recipeId}`, { method: 'DELETE', headers: { Origin: baseUrl, Cookie: cookie } })).status, 200);
   const otherProgress = await fetch(`${baseUrl}/api/progress`, { headers: { Cookie: otherCookie } });
   const otherProfile = (await otherProgress.json()).profile;
   assert.deepEqual(otherProfile.spellingLists, []);

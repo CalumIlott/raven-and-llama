@@ -54,6 +54,7 @@ class App {
       '/learning-centre/geography': 'geography-world',
       '/learning-centre/geography/flag-detective': 'geography-flag-detective',
       '/learning-centre/geography/capital-cities': 'geography-capital-cities',
+      '/recipes': 'recipes',
       '/games': 'games',
       '/critter-catch': 'critter-catch',
       '/dojo': 'dojo',
@@ -86,6 +87,7 @@ class App {
       'geography-world': () => this.showGeographyWorld(),
       'geography-flag-detective': () => this.startGeographyFlagDetective(),
       'geography-capital-cities': () => this.startGeographyCapitalCities(),
+      recipes: () => this.showRecipeHub(),
       games: () => this.showGamesHub(),
       'critter-catch': () => this.showCritterCatch(),
       dojo: () => this.showDojoHub(),
@@ -114,7 +116,7 @@ class App {
 
   showHomeRoute() {
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (['/learning', '/learning-centre', '/learning-centre/maths', '/learning-centre/science', '/learning-centre/science/ecosystem', '/learning-centre/history', '/learning-centre/history/artifact-detective', '/learning-centre/brain-power', '/learning-centre/quests', '/learning-centre/life-skills/party-planner', '/learning-centre/geography', '/learning-centre/spelling', '/games', '/critter-catch', '/dojo', '/timetables', '/telling-time', '/spelling'].includes(path)) {
+    if (['/learning', '/learning-centre', '/learning-centre/maths', '/learning-centre/science', '/learning-centre/science/ecosystem', '/learning-centre/history', '/learning-centre/history/artifact-detective', '/learning-centre/brain-power', '/learning-centre/quests', '/learning-centre/life-skills/party-planner', '/learning-centre/geography', '/learning-centre/spelling', '/recipes', '/games', '/critter-catch', '/dojo', '/timetables', '/telling-time', '/spelling'].includes(path)) {
       this.navigateToPath('/');
     }
   }
@@ -214,6 +216,7 @@ class App {
       case 'mascot-dismiss': this.dismissMascotCompanion(); break;
       case 'mascot-hint': this.showMascotHint(); break;
       case 'home': this.showRavenAndLlamaHome(); break;
+      case 'recipes': this.showRecipeHub(); break;
       case 'science-retry': this.retryScienceQuestion(); break;
       case 'spelling-retry': this.retrySpellingSafariQuestion(); break;
       case 'time-retry-answer': this.retryTimeActivityAnswer(); break;
@@ -650,6 +653,7 @@ class App {
       const brandLogos = {
         home: 'assets/raven-llama-home-logo.png',
         'learning-centre': 'assets/Raven%26Llama_Learning%20Centre.jpg',
+        recipes: 'assets/nest-kitchen.svg',
         games: 'assets/Raven%26Llama_Gaming%20Hub.jpg',
         'critter-catch': 'assets/Raven%26Llama_Gaming%20Hub.jpg',
         creative: 'assets/Raven%26Llama_Creative%20Hub.jpg'
@@ -684,6 +688,9 @@ class App {
     if (subBadge) {
       if (this.currentView === 'home') {
         subBadge.classList.add('hidden');
+      } else if (this.currentView === 'recipes') {
+        subBadge.textContent = 'The Nest Kitchen';
+        subBadge.classList.remove('hidden');
       } else if (this.currentView === 'learning-centre') {
         subBadge.textContent = 'Learning';
         subBadge.classList.remove('hidden');
@@ -733,7 +740,9 @@ class App {
     if (homeBtn && learningBtn && gamesBtn) {
       const activeView = this.currentView === 'games' || this.currentView === 'critter-catch'
         ? gamesBtn
-        : this.currentView === 'home'
+        : this.currentView === 'recipes'
+          ? null
+          : this.currentView === 'home'
           ? homeBtn
           : learningBtn;
       [homeBtn, learningBtn, gamesBtn].forEach(button => {
@@ -762,6 +771,8 @@ class App {
       this.showRavenAndLlamaHome();
     } else if (this.currentView === 'learning-centre') {
       this.showLearningCentre();
+    } else if (this.currentView === 'recipes') {
+      this.showRecipeHub();
     } else if (this.currentView === 'games') {
       this.showGamesHub();
     } else if (this.currentView === 'critter-catch') {

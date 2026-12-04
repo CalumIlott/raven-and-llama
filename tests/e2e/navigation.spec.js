@@ -198,6 +198,15 @@ test('hub introductions align their copy to the left', async ({ page }) => {
   await expect(gamesIntro).toHaveCSS('border-width', '0px');
 });
 
+test('home puts hub navigation before learning recommendations and leaderboard', async ({ page }) => {
+  await page.goto('/?leaderboardPreview=1');
+  const order = await page.locator('#app-main').evaluate(main => {
+    const hub = main.querySelector('.home-hub-card');
+    const leaderboard = main.querySelector('.home-leaderboard');
+    return Boolean(hub.compareDocumentPosition(leaderboard) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+});
 test('home hub cards align and the guest banner follows the active theme', async ({ page }) => {
   await page.goto('/?leaderboardPreview=1');
   const cards = await page.locator('#app-main[data-page="home"] .home-hub-card').evaluateAll(elements =>
@@ -207,7 +216,7 @@ test('home hub cards align and the guest banner follows the active theme', async
       return { width, height, borderRadius: style.borderRadius, backgroundImage: style.backgroundImage };
     })
   );
-  expect(cards).toHaveLength(2);
+  expect(cards).toHaveLength(3);
   expect(Math.abs(cards[0].width - cards[1].width)).toBeLessThanOrEqual(1);
   expect(Math.abs(cards[0].height - cards[1].height)).toBeLessThanOrEqual(1);
   expect(cards[0].borderRadius).toBe('24px');
