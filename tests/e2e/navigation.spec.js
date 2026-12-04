@@ -35,7 +35,7 @@ test('links show a pointer cursor when hovered', async ({ page }) => {
   await expect(learningLink).toHaveCSS('cursor', 'pointer');
 });
 
-test('Learning Centre subjects use a consistent card structure and current adventure counts', async ({ page }) => {
+test('Learning Centre subjects provide clear, consistent navigation', async ({ page }) => {
   await page.goto('/learning-centre');
   const cards = page.locator('#learning-modules-grid > .learning-subject-card');
   await expect(cards).toHaveCount(7);
@@ -44,8 +44,11 @@ test('Learning Centre subjects use a consistent card structure and current adven
     await expect(card.locator('.learning-subject-description')).toBeVisible();
     await expect(card.locator('.learning-subject-programs')).toHaveCount(1);
   }
-  await expect(page.locator('[data-subject="spelling-words"]')).toContainText('7 Activities');
-  await expect(page.locator('[data-subject="spelling-words"]')).toContainText('rhyming');
+  await expect(page.locator('[data-subject="spelling-words"]')).toContainText('Word Builder');
+  await expect(page.locator('[data-subject="maths-world"] [data-action]')).toHaveCount(3);
+  await expect(page.locator('[data-subject="life-skills"] [data-action]')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Explore Spelling & Words' }).click();
+  await expect(page.getByRole('button', { name: 'Play Word Builder on easy' })).toBeVisible();
 });
 test('header brand mark follows the active hub', async ({ page }) => {
   const logo = page.locator('#header-brand-logo');
@@ -343,8 +346,7 @@ test('home counts, module navigation, and exam failure, retry, and pass gates wo
   await expect(page.getByText(`${curriculum.belts} Belt Levels • ${curriculum.skills} Skills`, { exact: true })).toBeVisible();
 
   await openLearningCentre(page);
-  await expect(page.getByText(`${curriculum.skills} Skills`, { exact: true })).toBeVisible();
-  await page.getByText('Open Maths Masters Dojo', { exact: true }).click();
+  await page.getByRole('link', { name: 'Open Maths Masters Dojo', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Maths Masters Ninja Dojo', exact: true })).toBeVisible();
   await page.getByRole('heading', { name: 'White Belt', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Belt Examination Hall' })).toBeVisible();

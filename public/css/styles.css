@@ -2025,19 +2025,14 @@ html:not(.theme-light) #app-main[data-page="home"] .home-leaderboard li strong {
   font-weight: 700;
 }
 
-@media (min-width: 768px) {
-  #app-main[data-page="learning-centre"] .learning-subject-card[data-subject="maths-world"],
-  #app-main[data-page="learning-centre"] .learning-subject-card[data-subject="life-skills"] {
-    grid-column: span 2;
-  }
+#app-main[data-page="learning-centre"] .learning-program-link {
+  display: block; width: 100%; min-height: 2.75rem; padding: 0.65rem 0.85rem;
+  border: 1px solid var(--learning-subject-accent); border-radius: 0.75rem;
+  background: var(--page-panel-raised); color: var(--page-ink);
+  text-align: left; font-weight: 700;
 }
-
-@media (min-width: 1024px) {
-  #app-main[data-page="learning-centre"] .learning-subject-card[data-subject="maths-world"] .learning-subject-programs,
-  #app-main[data-page="learning-centre"] .learning-subject-card[data-subject="life-skills"] .learning-subject-programs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+#app-main[data-page="learning-centre"] .learning-program-link:hover { background: var(--learning-subject-tone); }
+#app-main[data-page="learning-centre"] .learning-program-link:focus-visible { outline: 3px solid #67e8f9; outline-offset: 2px; }
 
 #app-main[data-page="learning-centre"] #learning-modules-grid .w-14.h-14 {
   transition: transform 180ms ease;

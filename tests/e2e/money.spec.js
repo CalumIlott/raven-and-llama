@@ -35,7 +35,7 @@ async function answerCurrentMoneyQuestion(page, activityId) {
 test('Money Masters completes its original games with difficulty levels', async ({ page }) => {
   await setupApp(page);
   await openLearningCentre(page);
-  await expect(page.getByText('4 Money Games')).toBeVisible();
+  await expect(page.locator('#learning-modules-grid button[data-action="money-home"]')).toBeVisible();
   await page.locator('#learning-modules-grid button[data-action="money-home"]').click();
   await expect(page.getByRole('heading', { name: 'Money Masters' })).toBeVisible();
 
