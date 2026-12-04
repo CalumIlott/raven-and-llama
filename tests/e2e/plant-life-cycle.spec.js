@@ -109,3 +109,43 @@ test.describe('plant cycle touch placement', () => {
     await expect(page.getByRole('heading', { name: 'Plant Life Cycle Complete!', exact: true })).toBeVisible();
   });
 });
+
+test('plant life cycle keeps keyboard focus during selection and placement', async ({ page }) => {
+  test.setTimeout(90000);
+  await setupApp(page);
+  await page.goto('/learning-centre/science');
+  await page.getByRole('button', { name: 'Explore Plant Life Cycle' }).click();
+  const card = page.locator('[data-cycle-stage-id]').first();
+  await expect(card).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(card).toBeFocused();
+  const slot = page.locator('[data-cycle-position-index="0"]');
+  for (let i = 0; i < 24 && !await slot.evaluate(element => element === document.activeElement); i++) await page.keyboard.press('Tab');
+  await expect(slot).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(slot).toBeFocused();
+  await expect(slot).not.toContainText('Empty');
+  const focusByTab = async locator => {
+    for (let i = 0; i < 80 && !await locator.evaluate(element => element === document.activeElement); i++) await page.keyboard.press('Tab');
+    await expect(locator).toBeFocused();
+  };
+  const ids = ['seed', 'germination', 'seedling', 'mature-flowering-plant', 'fruit-and-seed-production', 'seed-dispersal'];
+  const arrange = async order => {
+    for (const [index, id] of order.entries()) {
+      const stage = page.locator(`[data-cycle-stage-id="${id}"]`);
+      const position = page.locator(`[data-cycle-position-index="${index}"]`);
+      await focusByTab(stage);
+      await page.keyboard.press('Enter');
+      await expect(stage).toBeFocused();
+      await focusByTab(position);
+      await page.keyboard.press('Enter');
+      await expect(position).toBeFocused();
+    }
+    await focusByTab(page.getByRole('button', { name: 'Check Life Cycle Order' }));
+    await page.keyboard.press('Enter');
+  };
+  await arrange([...ids].reverse());
+  await expect(page.locator('#plant-life-cycle-feedback')).toBeFocused();
+  await arrange(ids);
+  await expect(page.getByRole('heading', { name: 'Plant Life Cycle Complete!' })).toBeFocused();
+});
