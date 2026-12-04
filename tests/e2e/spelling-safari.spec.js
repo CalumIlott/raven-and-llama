@@ -488,6 +488,12 @@ test('Jungle Jumble can revise a letter before checking, including by keyboard',
   await setupApp(page);
   await page.goto('/learning-centre/spelling');
   await page.locator('[data-activity-id="jungle-jumble"][data-difficulty="easy"]').click();
+  // This real-word fixture makes the first rotation accidentally spell the answer.
+  await page.evaluate(() => {
+    const game = window.app.spellingSafariGame;
+    Object.assign(game.questions[game.index], { answer: 'alert', scramble: [...'taler'] });
+    window.app.renderSpellingSafariQuestion();
+  });
   const tiles = page.locator('[data-action="spelling-letter"]');
   const count = await tiles.count();
   for (let index = 0; index < count; index++) await page.locator(`#safari-letter-${index}`).click();
@@ -501,6 +507,23 @@ test('Jungle Jumble can revise a letter before checking, including by keyboard',
   await expect(page.locator('#safari-letter-0')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(check).toBeFocused();
+  // Moving the first letter to the end can accidentally produce the answer.
+  // If it does, rotate once more; a scramble always has at least two distinct letters.
+  const isAnswer = () => page.evaluate(() => {
+    const game = window.app.spellingSafariGame;
+    const question = game.questions[game.index];
+    const attempt = game.selectedLetters.map(index => question.scramble[index]).join('');
+    return attempt.toLowerCase() === question.answer.toLowerCase();
+  });
+  if (await isAnswer()) {
+    const removedIndex = await page.evaluate(() => window.app.spellingSafariGame.selectedLetters[0]);
+    await page.locator('[data-action="spelling-remove-letter"]').first().focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator(`#safari-letter-${removedIndex}`)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(check).toBeFocused();
+  }
+  expect(await isAnswer()).toBe(false);
   await page.keyboard.press('Enter');
   await expect(page.locator('#safari-feedback')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeFocused();
