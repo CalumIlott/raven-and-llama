@@ -44,3 +44,22 @@ test('recipe visibility, ownership, validation and account deletion', async t =>
   assert.equal((await call('/api/auth/account', 'DELETE', { password: 'secure password 123' }, alice)).status, 200);
   assert.equal(store.listRecipes('').length, 0);
 });
+
+test('recipe collection is paginated without exposing private recipes', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'recipes-pages-'));
+  const store = new LocalAccountStore(dir);
+  t.after(() => { store.close(); rmSync(dir, { recursive: true, force: true }); });
+  const response = await handleAccountRequest(new Request('http://localhost/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'cook', password: 'secure password 123' }) }), store);
+  const { user } = await response.json();
+  const recipe = { title: 'Soup', category: '', ingredients: 'water', instructions: 'boil', notes: '', servings: '', time: '', sourceUrl: '', photo: '', public: true };
+  for (let i = 0; i < 101; i++) store.saveRecipe(crypto.randomUUID(), user.id, recipe);
+  store.saveRecipe(crypto.randomUUID(), user.id, { ...recipe, public: false });
+  const get = path => handleAccountRequest(new Request(`http://localhost${path}`), store);
+  const first = await (await get('/api/recipes')).json();
+  assert.equal(first.recipes.length, 100);
+  assert.equal(first.nextOffset, 100);
+  const second = await (await get('/api/recipes?offset=100')).json();
+  assert.equal(second.recipes.length, 1);
+  assert.equal(second.nextOffset, null);
+  assert.equal((await get('/api/recipes?offset=-1')).status, 400);
+});

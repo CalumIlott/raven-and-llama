@@ -42,8 +42,13 @@
       const main = document.getElementById('app-main'); main.dataset.page = 'recipes';
       main.innerHTML = '<div class="nest-shell"><p role="status">Loading recipes…</p></div>';
       try {
-        const { recipes } = await api('/api/recipes');
-        if (this.currentView !== 'recipes' || this.nestLoadId !== loadId) return;
+        const recipes = [];
+        let offset = 0;
+        do {
+          const page = await api(`/api/recipes?offset=${offset}`);
+          if (this.currentView !== 'recipes' || this.nestLoadId !== loadId) return;
+          recipes.push(...page.recipes); offset = page.nextOffset;
+        } while (offset !== null);
         this.nestRecipes = recipes; this.renderRecipeHub();
       } catch (error) { if (this.currentView === 'recipes' && this.nestLoadId === loadId) main.innerHTML = `<div class="nest-shell"><p role="alert">${esc(error.message)}</p><button data-action="home">Back home</button></div>`; }
     },
