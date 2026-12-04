@@ -87,3 +87,10 @@ test('Telling Time progress uses a visible native indicator and advances', async
   await expect(progress).toHaveJSProperty('value', 2);
   expect(await progress.evaluate(element => element.position)).toBeCloseTo(2 / first.max);
 });
+
+test('Maths World provides a route to Telling Time', async ({ page }) => {
+  await page.goto('/learning-centre/maths');
+  await page.getByRole('button', { name: 'Telling Time', exact: true }).click();
+  await expect(page).toHaveURL(/\/telling-time$/);
+  await expect(page.getByRole('heading', { name: 'Telling Time', exact: true })).toBeVisible();
+});
