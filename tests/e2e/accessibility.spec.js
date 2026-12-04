@@ -323,7 +323,7 @@ test('active Science and Spelling rounds fit mobile light theme with readable fe
 
   await page.locator('[data-action="science-home"]').click();
   await page.locator('[data-action="learning-centre"]').first().click();
-  await page.getByRole('button', { name: /Spelling Safari/ }).click();
+  await page.getByRole('button', { name: 'Explore Spelling & Words' }).click();
   await page.locator('[data-activity-id="spelling-sprint"][data-difficulty="medium"]').click();
   await expect(page.locator('.play-shell--spelling')).toBeVisible();
   await expectNoHorizontalOverflow();
