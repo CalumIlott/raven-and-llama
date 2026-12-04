@@ -17,7 +17,7 @@ function createScienceContext() {
   };
   loadBrowserScripts(context, 'public/js/mathmasters/curriculum.js');
   context.eval = source => require('node:vm').runInContext(source, context);
-  context.eval('class App { updateHeader() {} }; window.app = new App();');
+  context.eval('class App { updateHeader() {} navigateToPath(path) { this.path = path; } }; window.app = new App();');
   loadActivityEngine(context);
   loadBrowserScripts(context, 'public/js/science/explorers.js');
   return context;
@@ -49,6 +49,7 @@ test('science mission scores correct answers once and awards stars on completion
 
   app.showScienceExplorers();
   assert.match(context.main.innerHTML, /Choose a Mission/);
+  assert.equal(app.path, '/learning-centre/science/explorers');
   app.startScienceMission(mission.id);
 
   const sessionQuestions = Array.from(app.scienceGame.mission.questions);
