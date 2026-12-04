@@ -650,3 +650,15 @@ test('certificate text cannot create markup and mobile zoom remains available', 
   expect(accessibilitySettings.viewport).not.toMatch(/maximum-scale|user-scalable=no/);
   expect(accessibilitySettings.userSelect).not.toBe('none');
 });
+
+test('Science Explorers returns to Science Lab and supports browser navigation', async ({ page }) => {
+  await page.goto('/learning-centre/science');
+  await page.getByRole('button', { name: 'Explore Science Explorers' }).click();
+  await expect(page).toHaveURL(/\/learning-centre\/science\/explorers$/);
+  await page.getByRole('button', { name: 'Back to Science Lab' }).click();
+  await expect(page).toHaveURL(/\/learning-centre\/science$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Science Explorers' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Science Explorers' })).toBeVisible();
+});
