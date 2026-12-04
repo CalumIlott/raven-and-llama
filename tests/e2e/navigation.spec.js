@@ -213,7 +213,7 @@ test('home hub cards align and the guest banner follows the active theme', async
       return { width, height, borderRadius: style.borderRadius, backgroundImage: style.backgroundImage };
     })
   );
-  expect(cards).toHaveLength(2);
+  expect(cards).toHaveLength(3);
   expect(Math.abs(cards[0].width - cards[1].width)).toBeLessThanOrEqual(1);
   expect(Math.abs(cards[0].height - cards[1].height)).toBeLessThanOrEqual(1);
   expect(cards[0].borderRadius).toBe('24px');

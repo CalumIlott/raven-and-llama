@@ -104,6 +104,10 @@ Object.assign(App.prototype, {
 
         </div>
 
+        <a href="/recipes" data-action="recipes" class="app-card-link home-hub-card nest-home-card group p-6 sm:p-7 shadow-xl flex items-center gap-5 mb-8">
+          <img class="home-hub-art" src="assets/nest-kitchen.svg" alt="">
+          <span><span class="home-games-label text-xs font-semibold uppercase">Cook &amp; collect</span><strong class="block text-xl text-white">The Nest Kitchen</strong><span class="block text-sm text-zinc-400 mt-1">Keep your favourite recipes together, ready for the next meal.</span><span class="block mt-3 font-semibold">Explore recipes →</span></span>
+        </a>
         <div class="mb-8">
           ${this.renderLearningRecommendations(profile, 'home')}
         </div>

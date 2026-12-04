@@ -1,0 +1,93 @@
+(() => {
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const empty = () => ({ title: '', category: '', ingredients: '', instructions: '', notes: '', servings: '', time: '', sourceUrl: '', photo: '', public: false });
+  const lines = value => Array.isArray(value) ? value.map(item => typeof item === 'string' ? item : item?.text || item?.name || '').filter(Boolean).join('\n') : String(value || '');
+  function importedRecipe(raw) {
+    const find = value => {
+      if (Array.isArray(value)) return value.map(find).find(Boolean);
+      if (!value || typeof value !== 'object') return null;
+      if (value['@graph']) return find(value['@graph']);
+      const type = value['@type'];
+      if (type && !(Array.isArray(type) ? type : [type]).some(t => String(t).toLowerCase().endsWith('recipe'))) return null;
+      return value;
+    };
+    const data = find(raw);
+    if (!data) throw new Error('No recipe found in that JSON.');
+    const steps = value => Array.isArray(value) ? value.flatMap(step => step?.itemListElement ? [steps(step.itemListElement)] : [typeof step === 'string' ? step : step?.text || step?.name || '']).filter(Boolean).join('\n') : lines(value);
+    return { ...empty(), title: data.title || data.name || '', category: lines(data.category || data.recipeCategory), ingredients: lines(data.ingredients || data.recipeIngredient), instructions: steps(data.instructions || data.recipeInstructions), notes: data.notes || '', servings: lines(data.servings || data.recipeYield), time: data.time || data.totalTime || '', sourceUrl: data.sourceUrl || data.url || '' };
+  }
+  async function photoData(file) {
+    if (!file) return '';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Choose a JPEG, PNG or WebP image.');
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 600 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+    let image = canvas.toDataURL('image/jpeg', 0.7);
+    if (image.length > 90000) image = canvas.toDataURL('image/jpeg', 0.4);
+    if (image.length > 90000) throw new Error('That image is too detailed; try a smaller image.');
+    return image;
+  }
+  async function api(path, options) {
+    const response = await fetch(path, options);
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error || 'Unable to complete the request.');
+    return body;
+  }
+  Object.assign(App.prototype, {
+    async showRecipeHub() {
+      this.currentView = 'recipes'; this.navigateToPath('/recipes'); this.updateHeader();
+      const loadId = this.nestLoadId = (this.nestLoadId || 0) + 1;
+      const main = document.getElementById('app-main'); main.dataset.page = 'recipes';
+      main.innerHTML = '<div class="nest-shell"><p role="status">Loading recipes…</p></div>';
+      try {
+        const { recipes } = await api('/api/recipes');
+        if (this.currentView !== 'recipes' || this.nestLoadId !== loadId) return;
+        this.nestRecipes = recipes; this.renderRecipeHub();
+      } catch (error) { if (this.currentView === 'recipes' && this.nestLoadId === loadId) main.innerHTML = `<div class="nest-shell"><p role="alert">${esc(error.message)}</p><button data-action="home">Back home</button></div>`; }
+    },
+    renderRecipeHub() {
+      const main = document.getElementById('app-main');
+      const signedIn = ProfileManager.isAuthenticated();
+      main.innerHTML = `<div class="nest-shell">
+        <button data-action="home" class="nest-back">← Back home</button>
+        <header class="nest-hero"><img src="assets/nest-kitchen.svg" alt=""><div><p class="nest-eyebrow">Raven &amp; Llama</p><h1>The Nest Kitchen</h1><p>All the recipes you love, together in one cosy place.</p></div></header>
+        <div class="nest-toolbar"><div><h2>Recipe collection</h2><p>Search by name, category or ingredient.</p></div>${signedIn ? '<button type="button" class="nest-primary" id="nest-add">+ Add a recipe</button>' : '<button type="button" data-action="account-open" class="nest-primary">Sign in to add recipes</button>'}</div>
+        <label class="nest-search">Search recipes <input type="search" id="nest-search" placeholder="Try pasta, tomato or dinner"></label>
+        <div id="nest-results" class="nest-grid" aria-live="polite"></div><div id="nest-panel"></div>
+      </div>`;
+      const results = main.querySelector('#nest-results');
+      const renderResults = () => {
+        const terms = main.querySelector('#nest-search').value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+        const matches = this.nestRecipes.filter(r => { const haystack = `${r.title} ${r.category} ${r.ingredients}`.toLocaleLowerCase(); return terms.every(term => haystack.includes(term)); });
+        results.innerHTML = matches.length ? matches.map(r => `<button type="button" class="nest-card" data-recipe-id="${esc(r.id)}">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : '<span class="nest-card-placeholder" aria-hidden="true">🍲</span>'}<span class="nest-card-body"><small>${esc(r.category || 'Recipe')} · ${r.public ? 'Public' : 'Private'}</small><strong>${esc(r.title)}</strong><span>By ${esc(r.author)}${r.time ? ` · ${esc(r.time)}` : ''}</span></span></button>`).join('') : '<p>No recipes found. Try another search or add a favourite.</p>';
+      };
+      main.querySelector('#nest-search').addEventListener('input', renderResults);
+      main.querySelector('#nest-add')?.addEventListener('click', () => this.renderRecipeForm());
+      results.addEventListener('click', event => { const button = event.target.closest('[data-recipe-id]'); if (button) this.renderRecipeDetail(this.nestRecipes.find(r => r.id === button.dataset.recipeId)); });
+      renderResults();
+    },
+    renderRecipeDetail(recipe) {
+      if (!recipe) return;
+      const panel = document.getElementById('nest-panel');
+      panel.innerHTML = `<section class="nest-panel" aria-labelledby="nest-detail-title"><button type="button" class="nest-close">Close</button>${recipe.photo ? `<img class="nest-detail-photo" src="${esc(recipe.photo)}" alt="">` : ''}<p class="nest-eyebrow">${esc(recipe.category || 'Recipe')} · ${recipe.public ? 'Public' : 'Private'}</p><h2 id="nest-detail-title">${esc(recipe.title)}</h2><p>Added by ${esc(recipe.author)}${recipe.servings ? ` · Serves ${esc(recipe.servings)}` : ''}${recipe.time ? ` · ${esc(recipe.time)}` : ''}</p><h3>Ingredients</h3><p class="nest-pre">${esc(recipe.ingredients)}</p><h3>Method</h3><p class="nest-pre">${esc(recipe.instructions)}</p>${recipe.notes ? `<h3>Notes</h3><p class="nest-pre">${esc(recipe.notes)}</p>` : ''}${recipe.sourceUrl ? `<p><a href="${esc(recipe.sourceUrl)}" target="_blank" rel="noopener noreferrer">View original recipe ↗</a></p>` : ''}${recipe.mine ? '<div class="nest-actions"><button type="button" class="nest-primary nest-edit">Edit recipe</button><button type="button" class="nest-delete">Delete recipe</button></div>' : ''}</section>`;
+      panel.querySelector('.nest-close').onclick = () => { panel.innerHTML = ''; };
+      panel.querySelector('.nest-edit')?.addEventListener('click', () => this.renderRecipeForm(recipe));
+      panel.querySelector('.nest-delete')?.addEventListener('click', async () => { if (!confirm('Delete this recipe?')) return; try { await api(`/api/recipes/${recipe.id}`, { method: 'DELETE' }); await this.showRecipeHub(); } catch (error) { alert(error.message); } });
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    renderRecipeForm(recipe = empty()) {
+      const panel = document.getElementById('nest-panel');
+      panel.innerHTML = `<section class="nest-panel" aria-labelledby="nest-form-title"><button type="button" class="nest-close">Close</button><h2 id="nest-form-title">${recipe.id ? 'Edit recipe' : 'Add a recipe'}</h2><p>Private recipes are visible only to you. Public recipes are visible to everyone.</p>
+        <details><summary>Import recipe JSON or an AI transcription</summary><p>Paste a Recipe JSON-LD object from a website, or ask an AI agent to transcribe a photo into JSON with title, category, ingredients, instructions, servings, time, notes and sourceUrl. Review all fields before saving. Include the original page URL below when available.</p><label>Recipe JSON<textarea id="nest-import" rows="5"></textarea></label><button type="button" id="nest-import-button">Fill form from JSON</button><p id="nest-import-status" role="status"></p></details>
+        <form id="nest-form"><label>Recipe name <input name="title" required maxlength="120" value="${esc(recipe.title)}"></label><label>Category <input name="category" maxlength="80" value="${esc(recipe.category)}" placeholder="e.g. Dinner, baking"></label><div class="nest-form-row"><label>Servings <input name="servings" maxlength="80" value="${esc(recipe.servings)}"></label><label>Cooking time <input name="time" maxlength="80" value="${esc(recipe.time)}"></label></div><label>Ingredients <span>One per line</span><textarea name="ingredients" required maxlength="12000" rows="6">${esc(recipe.ingredients)}</textarea></label><label>Method <span>One step per line</span><textarea name="instructions" required maxlength="20000" rows="7">${esc(recipe.instructions)}</textarea></label><label>Notes <textarea name="notes" maxlength="4000" rows="3">${esc(recipe.notes)}</textarea></label><label>Original recipe link <input name="sourceUrl" type="url" maxlength="2048" value="${esc(recipe.sourceUrl)}" placeholder="https://…"></label><label>Photo <input name="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>${recipe.photo ? '<label><input type="checkbox" name="removePhoto"> Remove current photo</label>' : ''}<label><input type="checkbox" name="public" ${recipe.public ? 'checked' : ''}> Share this recipe publicly</label><p id="nest-error" role="alert"></p><div class="nest-actions"><button class="nest-primary" type="submit">Save recipe</button><button class="nest-cancel" type="button">Cancel</button></div></form></section>`;
+      const form = panel.querySelector('#nest-form');
+      const close = () => { panel.innerHTML = ''; };
+      panel.querySelector('.nest-close').onclick = close; panel.querySelector('.nest-cancel').onclick = close;
+      panel.querySelector('#nest-import-button').onclick = () => { try { const imported = importedRecipe(JSON.parse(panel.querySelector('#nest-import').value)); for (const key of ['title','category','ingredients','instructions','notes','servings','time','sourceUrl']) form.elements[key].value = imported[key]; panel.querySelector('#nest-import-status').textContent = 'Imported. Review the fields before saving.'; } catch (error) { panel.querySelector('#nest-import-status').textContent = `Could not import: ${error.message}`; } };
+      form.addEventListener('submit', async event => { event.preventDefault(); const button = form.querySelector('[type="submit"]'); button.disabled = true; try { const data = {}; for (const key of ['title','category','ingredients','instructions','notes','servings','time','sourceUrl']) data[key] = form.elements[key].value; data.public = form.elements.public.checked; data.photo = form.elements.photoFile.files[0] ? await photoData(form.elements.photoFile.files[0]) : (form.elements.removePhoto?.checked ? '' : recipe.photo || ''); await api(recipe.id ? `/api/recipes/${recipe.id}` : '/api/recipes', { method: recipe.id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); await this.showRecipeHub(); } catch (error) { panel.querySelector('#nest-error').textContent = error.message; button.disabled = false; } });
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); form.elements.title.focus();
+    }
+  });
+})();
