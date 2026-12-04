@@ -4072,6 +4072,7 @@ const SCIENCE_DIFFICULTY_CHOICE_COUNTS = { easy: 2, medium: 3, hard: 4 };
 Object.assign(App.prototype, {
   showScienceExplorers() {
     this.currentView = 'science';
+    this.navigateToPath('/learning-centre/science/explorers');
     this.scienceGame = null;
     const recommendedDifficulty = ProfileManager.getSubjectDifficulty('science');
     const recommendedLabel = recommendedDifficulty[0].toUpperCase() + recommendedDifficulty.slice(1);
@@ -4083,9 +4084,9 @@ Object.assign(App.prototype, {
     main.innerHTML = `
       <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
         <div class="flex items-center justify-between mb-6">
-          <button data-action="learning-centre" class="flex items-center gap-2 text-sm text-cyan-400 hover:text-cyan-300 transition font-bold group">
+          <button data-action="science-lab" class="flex items-center gap-2 text-sm text-cyan-400 hover:text-cyan-300 transition font-bold group">
             <span class="group-hover:-translate-x-1 transition-transform">←</span>
-            <span>Back to ${window.brandWordmark()} Learning Centre</span>
+            <span>Back to Science Lab</span>
           </button>
           <button data-action="home" class="text-xs text-slate-400 hover:text-white">🏠 Home</button>
         </div>
