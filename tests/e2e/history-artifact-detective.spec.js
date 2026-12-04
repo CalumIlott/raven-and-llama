@@ -4,6 +4,8 @@ const { setupApp } = require('./support');
 test('Artifact Detective gates answers on clues and completes the finite sourced investigation', async ({ page }) => {
   await setupApp(page);
   await page.goto('/learning-centre/history');
+  const caseCount = await page.evaluate(() => window.HistoryArtifactDetective.cases.length);
+  await expect(page.locator('.artifact-launch')).toContainText(caseCount + ' sourced cases');
   await page.getByRole('button', { name: 'Investigate Artifacts' }).click();
   await expect(page).toHaveURL(/\/learning-centre\/history\/artifact-detective$/);
   await expect(page.getByRole('heading', { name: 'Artifact Detective' })).toBeVisible();

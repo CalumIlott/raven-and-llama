@@ -172,7 +172,7 @@ Object.assign(App.prototype, {
               ${window.brandWordmark()} <span>History &amp; Discovery</span>
             </div>
             <h1 class="font-ninja text-3xl sm:text-4xl text-white font-bold tracking-wide">Travel Through Time</h1>
-            <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">Explore six randomly selected, sourced events from a wider bank. This activity is not a complete history of the world.</p>
+            <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">Build a timeline of historical events or investigate artifacts using clues.</p>
           </div>
           <div class="module-banner-aside">
             <p>Ask what happened, where, and when.</p>
@@ -192,7 +192,7 @@ Object.assign(App.prototype, {
         <section class="history-timeline-launch artifact-launch" aria-labelledby="artifact-launch-title">
           <div class="history-timeline-launch__icon" aria-hidden="true">🏺</div>
           <div class="history-timeline-launch__copy">
-            <p class="history-eyebrow">Evidence activity · 4 sourced cases</p>
+            <p class="history-eyebrow">Evidence activity · ${window.HistoryArtifactDetective.cases.length} sourced cases</p>
             <h2 id="artifact-launch-title">Artifact Detective</h2>
             <p>Inspect three clues for each artifact, then identify its civilization or period. This is a small finite collection.</p>
           </div>
