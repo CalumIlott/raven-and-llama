@@ -195,6 +195,15 @@ test('hub introductions align their copy to the left', async ({ page }) => {
   await expect(gamesIntro).toHaveCSS('border-width', '0px');
 });
 
+test('home puts hub navigation before learning recommendations and leaderboard', async ({ page }) => {
+  await page.goto('/?leaderboardPreview=1');
+  const order = await page.locator('#app-main').evaluate(main => {
+    const hub = main.querySelector('.home-hub-card');
+    const leaderboard = main.querySelector('.home-leaderboard');
+    return Boolean(hub.compareDocumentPosition(leaderboard) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(order).toBe(true);
+});
 test('home hub cards align and the guest banner follows the active theme', async ({ page }) => {
   await page.goto('/?leaderboardPreview=1');
   const cards = await page.locator('#app-main[data-page="home"] .home-hub-card').evaluateAll(elements =>

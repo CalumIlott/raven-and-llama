@@ -18,13 +18,6 @@ Object.assign(App.prototype, {
           <h1 class="sr-only">Raven &amp; Llama</h1>
         </div>
 
-        <div class="mb-8">
-          ${this.renderLearningRecommendations(profile, 'home')}
-        </div>
-
-        <div class="mb-8">
-          ${ProfileManager.renderLeaderboard('all', 'Leaderboard', 'Raven & Llama Leaderboard', 'home-leaderboard')}
-        </div>
 
         <!-- Tier 1 Section Gateways -->
         <div class="home-section-heading mb-6">
@@ -111,6 +104,13 @@ Object.assign(App.prototype, {
 
         </div>
 
+        <div class="mb-8">
+          ${this.renderLearningRecommendations(profile, 'home')}
+        </div>
+
+        <div class="mb-8">
+          ${ProfileManager.renderLeaderboard('all', 'Leaderboard', 'Raven & Llama Leaderboard', 'home-leaderboard')}
+        </div>
         <!-- Secondary Section: Creative & Studio Preview -->
         <div class="home-studio-note flex items-center gap-3.5 text-xs text-zinc-500">
           <img class="home-hub-art home-studio-art" src="assets/Raven%26Llama_Creative%20Hub.jpg" alt="">
