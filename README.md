@@ -129,3 +129,22 @@ Follow the repository rules in [agents.md](agents.md). Each unit of work should 
 A recipe JSON object contains `title`, `category`, `ingredients`, `instructions`, `notes`, `servings`, `time`, `sourceUrl`, `photo` (a small JPEG, PNG, or WebP data URL, or an empty string), and boolean `public`. Ingredients and instructions are newline-separated text. `sourceUrl` is an optional HTTP(S) link to the original recipe. Text fields may be empty except title, ingredients and instructions. Requests are limited to 128 KiB; images are limited to 90,000 characters. Clients should resize images before submission. Never include an account ID: ownership comes from the session.
 
 Cloudflare deployments must apply migration `0003_recipes.sql` to each D1 database before deploying this version.
+
+### Adding recipes from a photo or another site
+
+In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe JSON or an AI transcription**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. Recipes are private unless the public checkbox is selected.
+
+```json
+{
+  "title": "Tomato pasta",
+  "category": "Dinner",
+  "ingredients": ["200 g pasta", "2 tomatoes"],
+  "instructions": ["Cook the pasta.", "Prepare the tomatoes and combine."],
+  "servings": "2",
+  "time": "20 minutes",
+  "notes": "",
+  "sourceUrl": "https://example.com/original-recipe"
+}
+```
+
+The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` and `recipeInstructions` from a source page. It does not fetch websites or interpret photos itself; use an AI agent or copy structured recipe data into the box. Keep the original page URL in `sourceUrl` or the original recipe link field. Verify any AI transcription before cooking.
