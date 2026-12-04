@@ -605,7 +605,7 @@ Object.assign(App.prototype, {
         pointsPerCorrect: 1
       }
     });
-    this.renderFoodChainsActivity();
+    this.renderFoodChainsActivity('[data-food-chain-organism-id]');
   },
 
   selectFoodChainOrganism(organismId) {
@@ -615,7 +615,7 @@ Object.assign(App.prototype, {
     if (!game || game.complete || game.lastAnswerCorrect === true) return false;
     if (!organism) {
       game.message = 'Choose an organism from the tray.';
-      this.renderFoodChainsActivity();
+      this.renderFoodChainsActivity('[data-food-chain-organism-id]');
       return false;
     }
 
@@ -624,7 +624,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = `${organism.name} selected. Choose a position or drag it to the chain.`;
-    this.renderFoodChainsActivity();
+    this.renderFoodChainsActivity(`[data-food-chain-organism-id="${organism.id}"]`);
     return true;
   },
 
@@ -633,7 +633,7 @@ Object.assign(App.prototype, {
     if (!game || !game.selectedOrganismId) {
       if (game) {
         game.message = 'Choose an organism before choosing a position.';
-        this.renderFoodChainsActivity();
+        this.renderFoodChainsActivity('[data-food-chain-organism-id]');
       }
       return false;
     }
@@ -647,7 +647,7 @@ Object.assign(App.prototype, {
     const placements = moveFoodChainOrganism(game.placements, chain, organismId, positionIndex);
     if (!placements) {
       game.message = 'That organism could not be placed. Choose an organism from the tray and try again.';
-      this.renderFoodChainsActivity();
+      this.renderFoodChainsActivity('[data-food-chain-organism-id]');
       return false;
     }
 
@@ -658,7 +658,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = `${organism.name} placed in Position ${positionIndex + 1}.`;
-    this.renderFoodChainsActivity();
+    this.renderFoodChainsActivity(`[data-food-chain-position-index="${positionIndex}"]`);
     return true;
   },
 
@@ -671,7 +671,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = 'The chain is clear. Start with the producer.';
-    this.renderFoodChainsActivity();
+    this.renderFoodChainsActivity('[data-food-chain-organism-id]');
     return true;
   },
 
@@ -681,7 +681,7 @@ Object.assign(App.prototype, {
     if (!game || !chain || game.complete || game.lastAnswerCorrect === true) return false;
     if (!isCompleteFoodChainPlacement(game.placements, chain)) {
       game.message = 'Place each organism once before checking the chain.';
-      this.renderFoodChainsActivity();
+      this.renderFoodChainsActivity('[data-food-chain-organism-id]');
       return false;
     }
     if (this.foodChainsActivityEngine.answered &&
@@ -694,13 +694,13 @@ Object.assign(App.prototype, {
       game.lastAnswerCorrect = false;
       game.mismatches = getFoodChainMismatches(game.placements, chain);
       game.message = '';
-      this.renderFoodChainsActivity();
+      this.renderFoodChainsActivity('#food-chains-feedback');
       return false;
     }
 
     game.lastAnswerCorrect = true;
     game.message = `Correct! Energy moves from ${chain.organisms[0].name} to the organisms that eat it.`;
-    this.renderFoodChainsActivity();
+    this.renderFoodChainsActivity('[data-action="food-chains-next"]');
     return true;
   },
 
@@ -711,7 +711,7 @@ Object.assign(App.prototype, {
     if (!advanced) {
       game.complete = true;
       this.updateHeader();
-      this.renderFoodChainsActivity();
+      this.renderFoodChainsActivity('#food-chains-complete-title');
       return true;
     }
 
@@ -724,11 +724,11 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = 'Select an organism, then choose its position. You can also drag an organism into a position.';
-    this.renderFoodChainsActivity();
+    this.renderFoodChainsActivity('[data-food-chain-organism-id]');
     return true;
   },
 
-  renderFoodChainsActivity() {
+  renderFoodChainsActivity(focusSelector = null) {
     const main = document.getElementById('app-main');
     const game = this.foodChainsGame;
     if (!main || !game) return;
@@ -745,7 +745,7 @@ Object.assign(App.prototype, {
           <section class="play-question-card science-result-card bg-slate-900 border-2 border-emerald-500/60 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
             <div class="text-6xl mb-4" aria-hidden="true">🌿</div>
             <p class="text-xs uppercase tracking-widest text-emerald-300 font-bold">Science Lab</p>
-            <h1 class="font-ninja text-3xl text-white font-bold mt-1">Food Chains Complete!</h1>
+            <h1 id="food-chains-complete-title" tabindex="-1" class="font-ninja text-3xl text-white font-bold mt-1">Food Chains Complete!</h1>
             <p class="text-slate-300 mt-3">You built all ${game.chains.length} food chains shown this round and earned ⭐ ${this.foodChainsActivityEngine.score} stars.</p>
             <p class="text-slate-300 mt-2">These are simplified examples. In nature, connected food chains form larger food webs.</p>
             <div class="flex flex-col sm:flex-row gap-3 mt-6">
@@ -755,6 +755,7 @@ Object.assign(App.prototype, {
           </section>
         </div>
       `;
+      if (focusSelector) main.querySelector?.(focusSelector)?.focus?.();
       return;
     }
 
@@ -831,7 +832,7 @@ Object.assign(App.prototype, {
           <p class="text-xs text-slate-400 mb-3">This is one simplified path through a food web; many organisms have more than one food source.</p>
           <p id="food-chains-status" role="status" aria-live="polite" class="text-sm text-emerald-200 min-h-6 mb-3">${escapeFoodChainHtml(game.message)}</p>
           ${game.lastAnswerCorrect === false ? `
-            <div id="food-chains-feedback" role="status" aria-live="polite" class="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 mb-4 text-amber-100">
+            <div id="food-chains-feedback" tabindex="-1" role="status" aria-live="polite" class="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 mb-4 text-amber-100">
               <p class="font-bold">Not quite. Check each producer-to-consumer link:</p>
               <ul class="list-disc pl-5 mt-2">
                 ${game.mismatches.map(mismatch => `<li>Position ${mismatch.position}: ${escapeFoodChainHtml(mismatch.explanation)}</li>`).join('')}
@@ -856,6 +857,7 @@ Object.assign(App.prototype, {
       </div>
     `;
 
+    if (focusSelector) main.querySelector?.(focusSelector)?.focus?.();
     main.querySelectorAll('[data-food-chain-organism-id]').forEach(button => {
       button.addEventListener('dragstart', event => {
         if (!event.dataTransfer) return;
@@ -870,7 +872,7 @@ Object.assign(App.prototype, {
         const organismId = event.dataTransfer?.getData('text/plain');
         if (!organismId) {
           game.message = 'Choose an organism from the tray before dragging it into the chain.';
-          this.renderFoodChainsActivity();
+          this.renderFoodChainsActivity('[data-food-chain-organism-id]');
           return;
         }
         this.placeFoodChainOrganism(organismId, Number(position.dataset.foodChainPositionIndex));
