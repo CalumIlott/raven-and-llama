@@ -164,7 +164,6 @@ Object.assign(App.prototype, {
       }
       this.critterCatchState.targetIndex = Math.floor(Math.random() * 9);
       this.critterCatchState.targetCritter = CRITTER_CATCH_ANIMALS[Math.floor(Math.random() * CRITTER_CATCH_ANIMALS.length)];
-      this.critterCatchState.feedback = null;
       this.renderCritterCatchBoard();
     }, 850);
     this.critterCatchTimer = setInterval(() => {
@@ -179,6 +178,7 @@ Object.assign(App.prototype, {
         this.critterCatchState.running = false;
         this.critterCatchState.targetIndex = null;
         this.critterCatchState.targetCritter = null;
+        this.critterCatchState.feedback = null;
         document.getElementById('critter-catch-status').textContent = `Time’s up! You scored ${this.critterCatchState.score} points. Play again?`;
         document.getElementById('critter-catch-status').classList.remove('is-bonus');
         document.getElementById('critter-catch-bonus').hidden = true;
@@ -193,7 +193,7 @@ Object.assign(App.prototype, {
     if (this.currentView !== 'critter-catch' || !state?.running) return;
     if (state.targetIndex !== index) {
       state.streak = 0;
-      state.feedback = { index, type: 'miss' };
+      this.setCritterCatchFeedback(index, 'miss');
       document.getElementById('critter-catch-status').textContent = 'No critter there — keep looking!';
       document.getElementById('critter-catch-status').classList.remove('is-bonus');
       document.getElementById('critter-catch-bonus').hidden = true;
@@ -206,7 +206,7 @@ Object.assign(App.prototype, {
     state.score += bonus ? 35 : 10;
     state.targetIndex = null;
     state.targetCritter = null;
-    state.feedback = { index, type: 'catch' };
+    this.setCritterCatchFeedback(index, 'catch');
     const status = document.getElementById('critter-catch-status');
     status.textContent = bonus
       ? 'Five in a row! Bonus points!'
@@ -224,6 +224,18 @@ Object.assign(App.prototype, {
       void bonusNotice.offsetWidth;
       bonusNotice.classList.add('bonus-pop');
     }
+  },
+
+  setCritterCatchFeedback(index, type) {
+    if (this.critterCatchFeedbackTimer) clearTimeout(this.critterCatchFeedbackTimer);
+    const state = this.critterCatchState;
+    state.feedback = { index, type };
+    this.critterCatchFeedbackTimer = setTimeout(() => {
+      this.critterCatchFeedbackTimer = null;
+      if (this.currentView !== 'critter-catch' || this.critterCatchState !== state || !state.running) return;
+      state.feedback = null;
+      this.renderCritterCatchBoard();
+    }, 750);
   },
 
   renderCritterCatchBoard() {
@@ -255,6 +267,10 @@ Object.assign(App.prototype, {
   },
 
   stopCritterCatch() {
+    if (this.critterCatchFeedbackTimer) {
+      clearTimeout(this.critterCatchFeedbackTimer);
+      this.critterCatchFeedbackTimer = null;
+    }
     if (this.critterCatchTargetInterval) {
       clearInterval(this.critterCatchTargetInterval);
       this.critterCatchTargetInterval = null;
