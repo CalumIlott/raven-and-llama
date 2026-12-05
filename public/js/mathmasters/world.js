@@ -265,6 +265,7 @@ Object.assign(App.prototype, {
           <div class="mt-4 flex flex-wrap gap-3">
             <button type="button" data-action="dojo" class="rounded-xl bg-amber-700 px-5 py-3 font-bold text-white hover:bg-amber-800">Maths Masters Dojo</button>
             <button type="button" data-action="times-tables" class="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white hover:bg-emerald-800">Times Tables Dojo</button>
+            <button type="button" data-action="telling-time" class="rounded-xl bg-sky-700 px-5 py-3 font-bold text-white hover:bg-sky-800">Telling Time</button>
           </div>
         </section>
       </div>
