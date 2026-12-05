@@ -132,7 +132,7 @@ Cloudflare deployments must apply migration `0003_recipes.sql` to each D1 databa
 
 ### Adding recipes from a photo or another site
 
-In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe JSON or an AI transcription**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. Recipes are private unless the public checkbox is selected.
+In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe JSON or an AI transcription**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. New recipes are public by default; clear the sharing checkbox to make a recipe private.
 
 ```json
 {

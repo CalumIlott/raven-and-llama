@@ -8,6 +8,8 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.goto('/recipes');
   await expect(page.getByRole('heading', { name: 'The Nest Kitchen' })).toBeVisible();
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
+  await expect(page.getByLabel('Share this recipe publicly')).toBeChecked();
+  await page.getByLabel('Share this recipe publicly').uncheck();
   await page.getByText('Import recipe JSON or an AI transcription').click();
   await page.getByLabel('Recipe JSON').fill(JSON.stringify({ '@type': 'Recipe', name: 'Tomato Pasta', recipeCategory: 'Dinner', recipeIngredient: ['tomato', 'pasta'], recipeInstructions: [{ text: 'Cook together' }], url: 'https://example.com/recipe' }));
   await page.getByRole('button', { name: 'Fill form from JSON' }).click();
