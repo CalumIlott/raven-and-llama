@@ -132,7 +132,7 @@ Cloudflare deployments must apply migration `0003_recipes.sql` to each D1 databa
 
 ### Adding recipes from a photo or another site
 
-In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe JSON or an AI transcription**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. Recipes are private unless the public checkbox is selected.
+In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe JSON or an AI transcription**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. New recipes are public by default; clear the sharing checkbox to make a recipe private.
 
 ```json
 {
@@ -147,4 +147,8 @@ In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe 
 }
 ```
 
-The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` and `recipeInstructions` from a source page. It does not fetch websites or interpret photos itself; use an AI agent or copy structured recipe data into the box. Keep the original page URL in `sourceUrl` or the original recipe link field. Verify any AI transcription before cooking.
+The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` and `recipeInstructions` from a source page. URL import fetches supported recipe pages; it does not interpret photos itself. Use an AI agent or copy structured recipe data into the box for other sources. Keep the original page URL in `sourceUrl` or the original recipe link field. Verify any AI transcription before cooking.
+
+Recipe URL import supports HTTPS pages from RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, and Feeling Foodish. It reads Recipe JSON-LD and retains the supplied URL; redirects are not followed and sites may refuse automated requests. Review imported fields before saving. `POST /api/recipes/import` requires a signed-in session and a JSON body containing `url`.
+
+Recipes can have up to 30 tags and 30 labelled sources, each with an optional HTTP(S) link. For a book, enter its title and page as the source label. Line-specific notes use `ingredients | exact line text | note` or `instructions | exact line text | note`, one per line. The exact line must occur once in that section; when changing or removing it, update the note as well. This prevents a note from silently moving to another line.
