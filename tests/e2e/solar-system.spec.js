@@ -157,3 +157,41 @@ test('planet tray markers render their planet colors under CSP', async ({ page }
     await expect(marker).toHaveCSS('fill', `rgb(${rgb.join(', ')})`);
   }
 });
+
+test('planet ordering keeps focus through keyboard selection, placement and feedback', async ({ page }) => {
+  test.setTimeout(120000);
+  await setupApp(page);
+  await page.goto('/learning-centre/science');
+  await page.locator('[data-action="solar-system-start"]').click();
+  await expect(page.locator('[data-solar-planet-id]').first()).toBeFocused();
+  const reach = async selector => {
+    for (let count = 0; count < 60; count++) {
+      if (await page.locator(selector).evaluate(element => element === document.activeElement)) return;
+      await page.keyboard.press('Tab');
+    }
+    throw new Error('Could not reach ' + selector + ' by keyboard');
+  };
+  const order = ['venus', 'mercury', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+  for (const [index, id] of order.entries()) {
+    const planet = '[data-solar-planet-id="' + id + '"]';
+    const orbit = '[data-solar-orbit-index="' + index + '"]';
+    await reach(planet);
+    await page.keyboard.press('Enter');
+    await expect(page.locator(planet)).toBeFocused();
+    await reach(orbit);
+    await page.keyboard.press('Enter');
+    await expect(page.locator(orbit)).toBeFocused();
+  }
+  await reach('[data-action="solar-system-submit"]');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#solar-system-feedback')).toBeFocused();
+  for (const [id, index] of [['mercury', 0], ['venus', 1]]) {
+    await reach('[data-solar-planet-id="' + id + '"]');
+    await page.keyboard.press('Enter');
+    await reach('[data-solar-orbit-index="' + index + '"]');
+    await page.keyboard.press('Enter');
+  }
+  await reach('[data-action="solar-system-submit"]');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Solar System Complete!' })).toBeFocused();
+});
