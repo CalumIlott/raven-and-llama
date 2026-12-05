@@ -580,3 +580,19 @@ test('Fraction Pizza text meets WCAG AA contrast in both themes', async ({ page 
   await expect(page.getByRole('heading', { name: 'Well done, pizza builder!' })).toBeVisible();
   await checkBothThemes('Fraction Pizza results');
 });
+
+test('recommendation headings stay readable in the light theme', async ({ page }) => {
+  await setupApp(page);
+  for (const [path, selector] of [['/', '#home-recommendations'], ['/learning-centre', '#learning-recommendations']]) {
+    await page.goto(path);
+    await page.evaluate(() => window.ProfileManager.applyTheme('light'));
+    const panel = page.locator(selector);
+    const colors = await panel.evaluate(element => ({
+      background: getComputedStyle(element).backgroundColor,
+      image: getComputedStyle(element).backgroundImage,
+      foreground: getComputedStyle(element.querySelector('h2')).color
+    }));
+    expect(colors.image).toBe('none');
+    expect(contrastRatio(colors.foreground, colors.background)).toBeGreaterThanOrEqual(4.5);
+  }
+});
