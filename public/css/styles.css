@@ -5345,3 +5345,11 @@ html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecf
 .theme-dark .nest-back { color: #a5d6b7; }
 @media (max-width: 560px) { .nest-hero { padding: 1.2rem; gap: 1rem; } .nest-hero img { width: 78px; height: 78px; } .nest-toolbar { align-items: flex-start; flex-direction: column; } }
 #app-main[data-page="home"] .nest-home-card { background: linear-gradient(135deg, #24493b, #142d26); border-color: #567660; color: #ffdf9a; }
+/* Keep the recommendation panel readable when light-theme text overrides are active. */
+html.theme-light :is(#home-recommendations, #learning-recommendations) {
+  background: #f4efff;
+}
+
+html.theme-light :is(#home-recommendations, #learning-recommendations) :is([class~="text-violet-300"], .learning-recommendation-subject) {
+  color: #4c1d95;
+}

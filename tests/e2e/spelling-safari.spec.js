@@ -6,6 +6,10 @@ test('Spelling & Words is a direct, refresh-safe hub for the existing Safari adv
   await expect(page.getByRole('heading', { name: 'Spelling & Words', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Choose your adventure' })).toBeVisible();
   await expect(page.locator('[data-action="spelling-start"]')).toHaveCount(15);
+  const sprint = page.getByRole('group', { name: 'Spelling Sprint difficulty' });
+  await expect(sprint.getByRole('button', { name: 'Play Spelling Sprint on easy' })).toBeVisible();
+  await expect(sprint.getByRole('button', { name: 'Play Spelling Sprint on medium' })).toBeVisible();
+  await expect(sprint.getByRole('button', { name: 'Play Spelling Sprint on hard' })).toBeVisible();
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Spelling & Words', exact: true })).toBeVisible();

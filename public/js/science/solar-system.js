@@ -279,7 +279,7 @@ Object.assign(App.prototype, {
         pointsPerCorrect: SOLAR_SYSTEM_PLANETS.length
       }
     });
-    this.renderSolarSystemActivity();
+    this.renderSolarSystemActivity('[data-solar-planet-id]');
   },
 
   selectSolarSystemPlanet(planetId) {
@@ -297,7 +297,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = `${planet.name} selected. Choose an orbit or drag the planet to a slot.`;
-    this.renderSolarSystemActivity();
+    this.renderSolarSystemActivity(`[data-solar-planet-id="${planetId}"]`);
     return true;
   },
 
@@ -306,7 +306,7 @@ Object.assign(App.prototype, {
     if (!game || !game.selectedPlanetId) {
       if (game) {
         game.message = 'Choose a planet before choosing an orbit.';
-        this.renderSolarSystemActivity();
+        this.renderSolarSystemActivity(`[data-solar-orbit-index="${orbitIndex}"]`);
       }
       return false;
     }
@@ -330,7 +330,7 @@ Object.assign(App.prototype, {
     game.lastAnswerCorrect = null;
     game.mismatches = [];
     game.message = `${planet.name} placed in Orbit ${orbitIndex + 1}.`;
-    this.renderSolarSystemActivity();
+    this.renderSolarSystemActivity(`[data-solar-orbit-index="${orbitIndex}"]`);
     return true;
   },
 
@@ -352,7 +352,7 @@ Object.assign(App.prototype, {
       game.lastAnswerCorrect = false;
       game.mismatches = getSolarSystemMismatches(game.placements);
       game.message = '';
-      this.renderSolarSystemActivity();
+      this.renderSolarSystemActivity('#solar-system-feedback');
       return false;
     }
 
@@ -363,7 +363,7 @@ Object.assign(App.prototype, {
     return true;
   },
 
-  renderSolarSystemActivity() {
+  renderSolarSystemActivity(focusSelector = null) {
     const main = document.getElementById('app-main');
     const game = this.solarSystemGame;
     if (!main || !game) return;
@@ -380,7 +380,7 @@ Object.assign(App.prototype, {
           <section class="play-question-card science-result-card bg-slate-900 border-2 border-emerald-500/60 rounded-3xl p-7 sm:p-10 text-center shadow-2xl">
             <div class="text-6xl mb-4" aria-hidden="true">🪐</div>
             <p class="text-xs uppercase tracking-widest text-emerald-300 font-bold">Science Lab</p>
-            <h1 class="font-ninja text-3xl text-white font-bold mt-1">Solar System Complete!</h1>
+            <h1 tabindex="-1" class="font-ninja text-3xl text-white font-bold mt-1">Solar System Complete!</h1>
             <p class="text-slate-300 mt-3">You placed all eight planets in the correct order and earned ⭐ ${SOLAR_SYSTEM_PLANETS.length} stars.</p>
             <div class="flex flex-col sm:flex-row gap-3 mt-6">
               <button type="button" data-action="solar-system-restart" class="btn-ninja flex-1 py-3 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-bold transition-colors motion-reduce:transition-none">Build Again</button>
@@ -389,6 +389,7 @@ Object.assign(App.prototype, {
           </section>
         </div>
       `;
+      main.querySelector?.('h1')?.focus();
       return;
     }
 
@@ -478,7 +479,7 @@ Object.assign(App.prototype, {
           </div>
           <p id="solar-system-status" role="status" aria-live="polite" class="text-sm text-sky-200 min-h-6 mb-3">${game.message}</p>
           ${game.lastAnswerCorrect === false ? `
-            <div id="solar-system-feedback" role="status" aria-live="polite" class="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 mb-4 text-amber-100">
+            <div id="solar-system-feedback" tabindex="-1" role="status" aria-live="polite" class="rounded-xl border border-amber-500/60 bg-amber-950/40 p-4 mb-4 text-amber-100">
               <p class="font-bold">Not quite. Check these orbit positions and try again:</p>
               <ul class="list-disc pl-5 mt-2">
                 ${game.mismatches.map(mismatch => `<li>Orbit ${mismatch.orbit}: ${mismatch.current} is here; ${mismatch.expected} belongs here.</li>`).join('')}
@@ -492,6 +493,8 @@ Object.assign(App.prototype, {
         </section>
       </div>
     `;
+
+    if (focusSelector) main.querySelector?.(focusSelector)?.focus();
 
     main.querySelectorAll('[data-solar-planet-id]').forEach(button => {
       button.addEventListener('dragstart', event => {

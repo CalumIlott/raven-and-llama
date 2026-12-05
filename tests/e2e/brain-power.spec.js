@@ -13,6 +13,9 @@ test('Brain Power hub is linked from Learning Centre and survives refresh', asyn
   await expect(page.locator('#app-main')).toHaveAttribute('data-page', 'brain-power');
   await expect(page.getByRole('heading', { name: 'Brain Power', exact: true })).toBeVisible();
   await expect(page.locator('[data-action="brain-pattern-start"][data-difficulty="easy"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play Pattern Recognition on easy' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play Memory Match on medium' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play Code Breaker on hard' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Brain Power', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Home', exact: true }).click();

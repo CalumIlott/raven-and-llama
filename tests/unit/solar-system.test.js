@@ -118,3 +118,30 @@ test('selecting a planet exposes its fact in the accessible fact card', () => {
   assert.match(context.main.innerHTML, /id="solar-system-fact" role="status" aria-live="polite"/);
   assert.match(context.main.innerHTML, /Earth is the third planet from the Sun and the only planet known to have life/);
 });
+
+test('activity restores focus after selecting, placing, checking and completing', () => {
+  const context = createSolarSystemContext();
+  const app = context.app;
+  let focused = null;
+  context.main.querySelector = selector => ({ focus: () => { focused = selector; } });
+  app.startSolarSystemActivity();
+  assert.equal(focused, '[data-solar-planet-id]');
+  app.placeSelectedSolarSystemPlanet(0);
+  assert.equal(focused, '[data-solar-orbit-index="0"]');
+  app.selectSolarSystemPlanet('venus');
+  assert.equal(focused, '[data-solar-planet-id="venus"]');
+  app.placeSelectedSolarSystemPlanet(0);
+  assert.equal(focused, '[data-solar-orbit-index="0"]');
+  for (const [index, id] of ['mercury', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].entries()) {
+    app.selectSolarSystemPlanet(id);
+    app.placeSelectedSolarSystemPlanet(index + 1);
+  }
+  app.submitSolarSystemAnswer();
+  assert.equal(focused, '#solar-system-feedback');
+  app.selectSolarSystemPlanet('mercury');
+  app.placeSelectedSolarSystemPlanet(0);
+  app.selectSolarSystemPlanet('venus');
+  app.placeSelectedSolarSystemPlanet(1);
+  app.submitSolarSystemAnswer();
+  assert.equal(focused, 'h1');
+});
