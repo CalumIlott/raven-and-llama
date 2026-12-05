@@ -7,6 +7,7 @@ test('imports recipe JSON-LD from an allowed URL and preserves the original link
   const fetcher = async (url, options) => {
     assert.equal(url, 'https://www.recipetineats.com/cake/');
     assert.equal(options.redirect, 'manual');
+    assert.equal(options.headers['User-Agent'], 'RavenLlamaRecipeImporter/1.0');
     return new Response(`<script type="application/ld+json">${JSON.stringify({ '@graph': [recipe] })}</script>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
   };
   assert.deepEqual(await importRecipeUrl('https://www.recipetineats.com/cake/#recipe', fetcher), { recipe, sourceUrl: 'https://www.recipetineats.com/cake/#recipe' });
