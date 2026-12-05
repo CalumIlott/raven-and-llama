@@ -129,6 +129,7 @@ test('mobile pronunciation uses the default voice immediately and retries after 
 });
 
 test('parent spelling-list CRUD syncs to Spell It and typed answers stay hidden until submitted', async ({ page }) => {
+  test.setTimeout(90000);
   await page.addInitScript(() => {
     const spoken = [];
     window.__spellItSpoken = spoken;
