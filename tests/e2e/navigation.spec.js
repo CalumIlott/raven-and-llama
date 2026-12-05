@@ -320,6 +320,7 @@ test('Games Hub lets players choose Critter Catch and play a round', async ({ pa
   await page.getByRole('button', { name: /Play Critter Catch/ }).click();
   await expect(page.locator('#critter-catch-title')).toBeVisible();
 
+  await page.clock.pauseAt(new Date());
   await page.getByRole('button', { name: 'Play 30-second round' }).click();
   const score = page.locator('#critter-catch-score');
   await page.locator('#critter-catch-board button[aria-label="Empty burrow"]').first().click();
@@ -331,6 +332,7 @@ test('Games Hub lets players choose Critter Catch and play a round', async ({ pa
     if (catchCount === 0) {
       await expect(page.locator('#critter-catch-board button.critter-catch-feedback-catch')).toHaveCount(1);
     }
+    if (catchCount < 4) await page.clock.runFor(850);
   }
   await expect(score).toHaveText('75');
   await expect(page.locator('#critter-catch-status')).toHaveText('Five in a row! Bonus points!');
