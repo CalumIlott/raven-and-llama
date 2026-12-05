@@ -88,3 +88,16 @@ test('respects reduced motion when celebrating activity completion', async ({ pa
   await expect(page.locator('[data-mascot-message]')).toContainText('You completed Reduced Motion Test.');
   await expect.poll(() => page.evaluate(() => window.mascotConfettiCalls)).toBe(0);
 });
+
+test('helper stays compact and usable on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await setupApp(page);
+  await page.goto('/learning-centre');
+  const helper = page.getByRole('button', { name: 'Open Raven & Llama helper' });
+  await expect(helper).toHaveText(/Help/);
+  const bounds = await helper.boundingBox();
+  expect(bounds.width).toBeLessThanOrEqual(110);
+  expect(bounds.height).toBeGreaterThanOrEqual(44);
+  await helper.click();
+  await expect(page.getByRole('button', { name: 'Close Raven & Llama helper' })).toBeVisible();
+});
