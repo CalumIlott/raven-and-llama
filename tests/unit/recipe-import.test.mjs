@@ -27,3 +27,20 @@ test('rejects oversized pages and non-HTML responses', async () => {
   await assert.rejects(importRecipeUrl(address, async () => new Response('x'.repeat(3000001), { headers: { 'content-type': 'text/html' } })), /too large/);
   await assert.rejects(importRecipeUrl(address, async () => new Response('{}', { headers: { 'content-type': 'application/json' } })), /unsupported page/);
 });
+
+test('imports structured recipes from the added supported sites', async () => {
+  const recipe = { '@type': 'Recipe', name: 'Dinner', recipeIngredient: ['Pasta'], recipeInstructions: ['Cook'] };
+  for (const host of ['www.bbcgoodfood.com', 'bbcgoodfood.com', 'www.jamieoliver.com', 'jamieoliver.com', 'www.budgetbytes.com', 'budgetbytes.com']) {
+    const url = `https://${host}/recipes/dinner#recipe`;
+    const imported = await importRecipeUrl(url, async (requested, options) => {
+      assert.equal(requested, `https://${host}/recipes/dinner`);
+      assert.equal(options.redirect, 'manual');
+      return new Response(`<script type="application/ld+json">${JSON.stringify(recipe)}</script>`, { headers: { 'content-type': 'text/html' } });
+    });
+    assert.equal(imported.sourceUrl, url);
+    assert.equal(imported.recipe.name, recipe.name);
+  }
+  for (const host of ['bbcgoodfood.com.evil.example', 'fakejamieoliver.com', 'budgetbytes.com.evil.example']) {
+    await assert.rejects(importRecipeUrl(`https://${host}/recipes/dinner`, () => { throw new Error('must not fetch'); }), /not supported/);
+  }
+});
