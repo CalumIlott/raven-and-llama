@@ -57,6 +57,7 @@ test('URL import fills an editable recipe and retains its source', async ({ page
   await page.route('**/api/recipes/import', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { '@type': 'Recipe', name: 'Imported cake', recipeIngredient: ['Flour'], recipeInstructions: ['Bake'] }, sourceUrl: 'https://www.recipetineats.com/cake/#recipe' }) }));
   await page.getByLabel('Original recipe link').fill('https://example.com/earlier');
   await page.getByText('Import from a recipe website').click();
+  await expect(page.getByText(/BBC Good Food, Jamie Oliver, and Budget Bytes/)).toBeVisible();
   await page.getByLabel('Recipe website URL').fill('https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Import from URL' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Imported cake');
