@@ -468,9 +468,9 @@ Object.assign(App.prototype, {
             <h2>Pattern Recognition</h2>
             <p>Look for number patterns, alternating rules, and sequences that take careful reasoning.</p>
             <div class="brain-power-difficulty-options" role="group" aria-label="Pattern Recognition difficulty">
-              <button type="button" class="brain-power-button" data-action="brain-pattern-start" data-difficulty="easy">Easy</button>
-              <button type="button" class="brain-power-button" data-action="brain-pattern-start" data-difficulty="medium">Medium</button>
-              <button type="button" class="brain-power-button" data-action="brain-pattern-start" data-difficulty="hard">Hard</button>
+              <button type="button" class="brain-power-button" data-action="brain-pattern-start" data-difficulty="easy" aria-label="Play Pattern Recognition on easy">Easy</button>
+              <button type="button" class="brain-power-button" data-action="brain-pattern-start" data-difficulty="medium" aria-label="Play Pattern Recognition on medium">Medium</button>
+              <button type="button" class="brain-power-button" data-action="brain-pattern-start" data-difficulty="hard" aria-label="Play Pattern Recognition on hard">Hard</button>
             </div>
           </article>
           <article class="brain-power-activity">
@@ -479,9 +479,9 @@ Object.assign(App.prototype, {
             <h2>Memory Match</h2>
             <p>Find each matching symbol and word pair. Larger boards have more pairs; there is no timer.</p>
             <div class="brain-power-difficulty-options" role="group" aria-label="Memory Match difficulty">
-              <button type="button" class="brain-power-button" data-action="brain-memory-start" data-difficulty="easy">Easy</button>
-              <button type="button" class="brain-power-button" data-action="brain-memory-start" data-difficulty="medium">Medium</button>
-              <button type="button" class="brain-power-button" data-action="brain-memory-start" data-difficulty="hard">Hard</button>
+              <button type="button" class="brain-power-button" data-action="brain-memory-start" data-difficulty="easy" aria-label="Play Memory Match on easy">Easy</button>
+              <button type="button" class="brain-power-button" data-action="brain-memory-start" data-difficulty="medium" aria-label="Play Memory Match on medium">Medium</button>
+              <button type="button" class="brain-power-button" data-action="brain-memory-start" data-difficulty="hard" aria-label="Play Memory Match on hard">Hard</button>
             </div>
           </article>
           <article class="brain-power-activity">
@@ -490,9 +490,9 @@ Object.assign(App.prototype, {
             <h2>Code Breaker</h2>
             <p>Easy uses three colors. Medium and hard add more colors and a longer code.</p>
             <div class="brain-power-difficulty-options" role="group" aria-label="Code Breaker difficulty">
-              <button type="button" class="brain-power-button" data-action="brain-code-start" data-difficulty="easy">Easy</button>
-              <button type="button" class="brain-power-button" data-action="brain-code-start" data-difficulty="medium">Medium</button>
-              <button type="button" class="brain-power-button" data-action="brain-code-start" data-difficulty="hard">Hard</button>
+              <button type="button" class="brain-power-button" data-action="brain-code-start" data-difficulty="easy" aria-label="Play Code Breaker on easy">Easy</button>
+              <button type="button" class="brain-power-button" data-action="brain-code-start" data-difficulty="medium" aria-label="Play Code Breaker on medium">Medium</button>
+              <button type="button" class="brain-power-button" data-action="brain-code-start" data-difficulty="hard" aria-label="Play Code Breaker on hard">Hard</button>
             </div>
           </article>
         </div>
