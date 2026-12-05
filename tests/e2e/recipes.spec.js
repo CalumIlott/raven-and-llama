@@ -14,6 +14,7 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await expect(page.getByLabel('Recipe name')).toHaveValue('Tomato Pasta');
   await page.getByLabel('Tags').fill('family, favourite');
   await page.getByLabel('Sources').fill('Family cookbook, page 8 |\nWebsite | https://example.com/inspiration');
+  await page.getByLabel('Notes for individual lines').fill('ingredients | tomato | Use ripe tomatoes');
   await page.getByLabel('Photo').setInputFiles('public/assets/raven-llama-home-logo.png');
   await page.getByRole('button', { name: 'Save recipe' }).click();
   const card = page.getByRole('button', { name: /Tomato Pasta/ });
@@ -31,6 +32,7 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.getByLabel('Search recipes').clear();
   await card.click();
   await expect(page.locator('.nest-detail-photo')).toBeVisible();
+  await expect(page.getByText('Note: Use ripe tomatoes')).toBeVisible();
   await expect(page.getByText('Family cookbook, page 8')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Website' })).toHaveAttribute('href', 'https://example.com/inspiration');
   await expect(page.getByRole('link', { name: /View original recipe/ })).toHaveAttribute('href', 'https://example.com/recipe');
@@ -42,4 +44,21 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Delete recipe' }).click();
   await expect(card).toHaveCount(0);
+});
+
+test('URL import fills an editable recipe and retains its source', async ({ page }) => {
+  await page.goto('/');
+  const status = await page.evaluate(async () => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: `import${Date.now()}`, password: 'secure password 123' }) })).status);
+  expect(status).toBe(201);
+  await page.goto('/recipes');
+  await page.getByRole('button', { name: '+ Add a recipe' }).click();
+  await page.route('**/api/recipes/import', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { '@type': 'Recipe', name: 'Imported cake', recipeIngredient: ['Flour'], recipeInstructions: ['Bake'] }, sourceUrl: 'https://www.recipetineats.com/cake/#recipe' }) }));
+  await page.getByText('Import from a recipe website').click();
+  await page.getByLabel('Recipe website URL').fill('https://www.recipetineats.com/cake/#recipe');
+  await page.getByRole('button', { name: 'Import from URL' }).click();
+  await expect(page.getByLabel('Recipe name')).toHaveValue('Imported cake');
+  await expect(page.getByLabel('Original recipe link')).toHaveValue('https://www.recipetineats.com/cake/#recipe');
+  await expect(page.getByLabel('Sources')).toHaveValue(' | https://www.recipetineats.com/cake/#recipe');
+  await page.getByRole('button', { name: 'Save recipe' }).click();
+  await expect(page.getByRole('button', { name: /Imported cake/ })).toBeVisible();
 });

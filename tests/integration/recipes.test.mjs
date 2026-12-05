@@ -79,3 +79,20 @@ test('recipe metadata preserves multiple sources and tags and rejects unsafe lin
   assert.deepEqual(result.tags, recipe.tags);
   assert.equal((await call('/api/recipes', 'POST', { ...recipe, sources: [{ label: 'bad', url: 'javascript:alert(1)' }] }, cookie)).status, 400);
 });
+
+test('line notes must refer to one exact ingredient or method line', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'recipe-line-notes-'));
+  const store = new LocalAccountStore(dir);
+  t.after(() => { store.close(); rmSync(dir, { recursive: true, force: true }); });
+  const call = (path, method, body, cookie) => handleAccountRequest(new Request(`http://localhost${path}`, { method, headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) }), store);
+  const signup = await call('/api/auth/register', 'POST', { username: 'cook', password: 'secure password 123' });
+  const cookie = signup.headers.get('set-cookie').split(';')[0];
+  const recipe = { title: 'Cake', category: '', ingredients: 'Flour\nMilk', instructions: 'Mix\nBake', notes: '', servings: '', time: '', sourceUrl: '', photo: '', public: false, lineNotes: [{ section: 'ingredients', line: 'Milk', note: 'Use oat milk' }] };
+  const saved = await call('/api/recipes', 'POST', recipe, cookie);
+  assert.equal(saved.status, 201);
+  assert.deepEqual((await saved.json()).recipe.lineNotes, recipe.lineNotes);
+  assert.equal((await call('/api/recipes', 'POST', { ...recipe, ingredients: 'Flour' }, cookie)).status, 400);
+  assert.equal((await call('/api/recipes', 'POST', { ...recipe, ingredients: 'Milk\nMilk' }, cookie)).status, 400);
+  assert.equal((await call('/api/recipes/import', 'POST', { url: 'http://127.0.0.1/' }, cookie)).status, 400);
+  assert.equal((await call('/api/recipes/import', 'POST', { url: 'https://www.recipetineats.com/' })).status, 401);
+});
