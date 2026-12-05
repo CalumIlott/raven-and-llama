@@ -55,12 +55,13 @@ test('URL import fills an editable recipe and retains its source', async ({ page
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await page.route('**/api/recipes/import', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { '@type': 'Recipe', name: 'Imported cake', recipeIngredient: ['Flour'], recipeInstructions: ['Bake'] }, sourceUrl: 'https://www.recipetineats.com/cake/#recipe' }) }));
+  await page.getByLabel('Original recipe link').fill('https://example.com/earlier');
   await page.getByText('Import from a recipe website').click();
   await page.getByLabel('Recipe website URL').fill('https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Import from URL' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Imported cake');
   await expect(page.getByLabel('Original recipe link')).toHaveValue('https://www.recipetineats.com/cake/#recipe');
-  await expect(page.getByLabel('Sources')).toHaveValue(' | https://www.recipetineats.com/cake/#recipe');
+  await expect(page.getByLabel('Sources')).toHaveValue(' | https://example.com/earlier\n | https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Save recipe' }).click();
   await expect(page.getByRole('button', { name: /Public.*Imported cake/ })).toBeVisible();
 });

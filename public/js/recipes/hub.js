@@ -102,6 +102,8 @@
         try {
           const result = await api('/api/recipes/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: panel.querySelector('#nest-url').value }) });
           const imported = importedRecipe(result.recipe); imported.sourceUrl = result.sourceUrl;
+          const previousSource = form.elements.sourceUrl.value.trim();
+          if (previousSource && !form.elements.sources.value.split('\n').some(line => line.split('|').pop().trim() === previousSource)) form.elements.sources.value += `${form.elements.sources.value.trim() ? '\n' : ''} | ${previousSource}`;
           for (const key of ['title','category','ingredients','instructions','notes','servings','time','sourceUrl']) form.elements[key].value = imported[key];
           const sourceEntry = ` | ${result.sourceUrl}`;
           if (!form.elements.sources.value.split('\n').some(line => line.trim() === sourceEntry.trim())) form.elements.sources.value += `${form.elements.sources.value.trim() ? '\n' : ''}${sourceEntry}`;
