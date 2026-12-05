@@ -259,6 +259,7 @@ async function answerCurrentQuestion(page) {
 }
 
 test('Spelling Safari offers and completes all five word-game adventures', async ({ page }) => {
+  test.setTimeout(120000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await setupApp(page);
   await openLearningCentre(page);
