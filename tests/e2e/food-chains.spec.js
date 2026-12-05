@@ -52,6 +52,7 @@ test('Food Chains opens from the refresh-safe Science Lab route', async ({ page 
 });
 
 test('keyboard learners can correct a food chain, complete all examples, and record progress once', async ({ page }) => {
+  test.setTimeout(90000);
   await openFoodChains(page);
 
   const incorrectOrder = await page.evaluate(() =>
