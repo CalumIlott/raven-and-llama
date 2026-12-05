@@ -62,5 +62,5 @@ test('URL import fills an editable recipe and retains its source', async ({ page
   await expect(page.getByLabel('Original recipe link')).toHaveValue('https://www.recipetineats.com/cake/#recipe');
   await expect(page.getByLabel('Sources')).toHaveValue(' | https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Save recipe' }).click();
-  await expect(page.getByRole('button', { name: /Imported cake/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Public.*Imported cake/ })).toBeVisible();
 });
