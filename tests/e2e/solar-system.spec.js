@@ -16,6 +16,10 @@ test('Science Lab route survives refresh and keeps Science Explorers available',
   await page.locator('[data-action="science-home"]').click();
   await expect(page.getByRole('heading', { name: 'Science Explorers', exact: true })).toBeVisible();
   await expect(page.locator('[data-mission-id="orbit-rescue"][data-difficulty="easy"]')).toBeVisible();
+  const mission = page.getByRole('group', { name: 'Orbit Rescue difficulty' });
+  await expect(mission.getByRole('button', { name: 'Play Orbit Rescue on easy' })).toBeVisible();
+  await expect(mission.getByRole('button', { name: 'Play Orbit Rescue on medium' })).toBeVisible();
+  await expect(mission.getByRole('button', { name: 'Play Orbit Rescue on hard' })).toBeVisible();
 });
 
 test('planet tray starts in a shuffled order', async ({ page }) => {

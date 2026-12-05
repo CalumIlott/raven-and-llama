@@ -4125,10 +4125,10 @@ Object.assign(App.prototype, {
                 <span class="science-mission-reward text-amber-300 font-bold">⭐ 5 stars to find</span>
               </div>
               <p class="mt-4 text-xs font-bold text-sky-300">Choose your difficulty · Recommended: ${recommendedLabel}</p>
-              <div class="grid grid-cols-3 gap-2 mt-2">
+              <div class="grid grid-cols-3 gap-2 mt-2" role="group" aria-label="${mission.title} difficulty">
                 ${[recommendedDifficulty, ...Object.keys(SCIENCE_DIFFICULTY_CHOICE_COUNTS).filter(level => level !== recommendedDifficulty)].map(difficulty => `
                   <button type="button" data-action="science-start" data-mission-id="${mission.id}" data-difficulty="${difficulty}"
-                          data-profile-recommended="${difficulty === recommendedDifficulty}"
+                          data-profile-recommended="${difficulty === recommendedDifficulty}" aria-label="Play ${mission.title} on ${difficulty}"
                           class="rounded-xl ${difficulty === recommendedDifficulty ? 'bg-sky-600 hover:bg-sky-500' : 'bg-sky-900 hover:bg-sky-800'} px-2 py-2 text-sm font-bold text-white capitalize">
                     ${difficulty}
                   </button>
