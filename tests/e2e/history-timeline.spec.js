@@ -69,9 +69,11 @@ test('Timeline Builder gives useful retry feedback and completes in chronologica
     await position.press('Enter');
   }
   await page.locator('[data-action="history-timeline-submit"]').click();
+  await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeFocused();
   await expect(page.locator('#history-timeline-feedback')).toContainText('Some events are out of order');
   await expect(page.locator('#history-timeline-feedback')).toContainText(orders.earliest.title);
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(page.locator('[data-action="history-timeline-place"]').first()).toBeFocused();
 
   while (await page.locator('[data-action="history-timeline-remove"]').count()) {
     await page.locator('[data-action="history-timeline-remove"]').first().click();
@@ -86,7 +88,7 @@ test('Timeline Builder gives useful retry feedback and completes in chronologica
   }
 
   await page.locator('[data-action="history-timeline-submit"]').click();
-  await expect(page.getByRole('heading', { name: 'Timeline Complete!', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Timeline Complete!', exact: true })).toBeFocused();
   await expect(page.locator('#history-timeline-feedback')).toContainText('The dates are approximate');
   await expect(page.locator('[data-history-position-index="0"]')).toContainText(orders.earliest.approximateDate);
   await expect(page.locator('#header-stars-count')).toHaveText('6');
@@ -102,6 +104,32 @@ test('Timeline Builder gives useful retry feedback and completes in chronologica
   });
   await page.getByRole('button', { name: 'Return to History & Discovery', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Travel Through Time', exact: true })).toBeVisible();
+});
+
+test('Timeline Builder keeps keyboard focus when selecting, placing, and removing events', async ({ page }) => {
+  await setupApp(page);
+  await page.goto('/learning-centre/history');
+  await page.locator('[data-action="history-timeline-start"]').click();
+
+  const card = page.locator('[data-action="history-event-select"]').first();
+  await expect(card).toBeFocused();
+  const eventId = await card.getAttribute('data-event-id');
+  const position = page.locator('[data-action="history-timeline-place"][data-position-index="0"]');
+  await page.keyboard.press('Enter');
+  await expect(card).toBeFocused();
+  await position.focus();
+  await page.keyboard.press('Enter');
+  await expect(position).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(position).toBeFocused();
+  const otherPosition = page.locator('[data-action="history-timeline-place"][data-position-index="1"]');
+  await otherPosition.focus();
+  await page.keyboard.press('Enter');
+  await expect(otherPosition).toBeFocused();
+  const remove = page.locator('[data-action="history-timeline-remove"][data-position-index="1"]');
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-action="history-event-select"][data-event-id="' + eventId + '"]')).toBeFocused();
 });
 
 test('event cards can be dragged onto the timeline and placed events can be reordered', async ({ page }, testInfo) => {
