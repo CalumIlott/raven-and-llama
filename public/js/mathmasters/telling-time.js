@@ -136,7 +136,7 @@ Object.assign(App.prototype, {
           </div>
           <p class="text-slate-300 max-w-2xl">Practise reading analogue clock faces and matching them with digital times. Choose an activity to get started!</p>
         </div>
-        <h2 class="font-ninja text-2xl text-white font-bold mb-4">Choose an activity</h2>
+        <h2 id="time-activity-menu-title" tabindex="-1" class="font-ninja text-2xl text-white font-bold mb-4">Choose an activity</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           ${TIME_ACTIVITY_MODES.map((mode, index) => `
             <button type="button" data-action="time-mode" data-time-mode="${mode.id}"
@@ -149,6 +149,7 @@ Object.assign(App.prototype, {
         </div>
       </div>
     `;
+    main.querySelector?.('#time-activity-menu-title')?.focus();
   },
 
   startTimeActivity(modeId) {
