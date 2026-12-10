@@ -1,0 +1,2 @@
+body { width: 290px; margin: 0; font: 14px/1.45 system-ui, sans-serif; color: #233a30; background: #fffdf8; }
+main { padding: 16px; } h1 { font-size: 20px; margin: 0; } button { border: 0; border-radius: 8px; padding: 10px 14px; background: #285a43; color: white; font-weight: 700; cursor: pointer; } button:disabled { opacity: .6; } #status { overflow-wrap: anywhere; }
