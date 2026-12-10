@@ -100,8 +100,12 @@ test('local Worker enforces account boundaries, rate limits, and security header
 
   await waitForWorker(workerProcess, baseUrl, () => output);
 
+  const ocrWorker = await fetch(`${baseUrl}/js/vendor/ocr/worker.min.js`);
+  assert.equal(ocrWorker.status, 200);
+  assert.match(ocrWorker.headers.get('content-security-policy'), /'wasm-unsafe-eval'/);
   const home = await fetch(baseUrl);
   assert.equal(home.status, 200);
+  assert.doesNotMatch(home.headers.get('content-security-policy'), /'wasm-unsafe-eval'/);
   assert.match(home.headers.get('cache-control'), /max-age=0, must-revalidate/);
   assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(home.headers.get('x-frame-options'), 'DENY');

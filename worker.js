@@ -10,9 +10,10 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'DENY'
 };
 
-function withSecurityHeaders(response) {
+function withSecurityHeaders(response, isOcrWorker = false) {
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  if (isOcrWorker) headers.set('Content-Security-Policy', SECURITY_HEADERS['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -23,7 +24,7 @@ function withSecurityHeaders(response) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (!pathname.startsWith('/api/')) return withSecurityHeaders(await env.ASSETS.fetch(request));
+    if (!pathname.startsWith('/api/')) return withSecurityHeaders(await env.ASSETS.fetch(request), pathname === '/js/vendor/ocr/worker.min.js');
     if (!env.DB) {
       return withSecurityHeaders(Response.json(
         { error: 'Account storage is not configured' },
@@ -55,7 +56,7 @@ export default {
 
       const rateLimit = authAction ? createAuthRateLimiter(request, env) : undefined;
 
-      const response = await handleAccountRequest(request, new D1AccountStore(env.DB), { rateLimit });
+      const response = await handleAccountRequest(request, new D1AccountStore(env.DB), { rateLimit, ai: env.AI });
       return withSecurityHeaders(response);
     } catch (error) {
       console.error('Account API request failed:', error);

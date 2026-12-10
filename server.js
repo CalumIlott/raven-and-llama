@@ -40,9 +40,10 @@ async function toFetchRequest(req) {
   }
 
   const options = { method: req.method, headers };
+  const requestLimit = new URL(req.url, 'http://localhost').pathname === '/api/recipes/photo' ? 1100000 : MAX_REQUEST_BYTES;
   if (!['GET', 'HEAD'].includes(req.method)) {
     const declaredLength = Number(req.headers['content-length'] || 0);
-    if (declaredLength > MAX_REQUEST_BYTES) {
+    if (declaredLength > requestLimit) {
       const error = new Error('Request is too large');
       error.statusCode = 413;
       throw error;
@@ -51,7 +52,7 @@ async function toFetchRequest(req) {
     let size = 0;
     for await (const chunk of req) {
       size += chunk.length;
-      if (size > MAX_REQUEST_BYTES) {
+      if (size > requestLimit) {
         const error = new Error('Request is too large');
         error.statusCode = 413;
         throw error;
@@ -110,6 +111,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/js/vendor/ocr/worker.min.js') {
+    res.setHeader('Content-Security-Policy', SECURITY_HEADERS['Content-Security-Policy'].replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
+  }
   if (pathname.startsWith('/api/')) {
     try {
       const request = await toFetchRequest(req);

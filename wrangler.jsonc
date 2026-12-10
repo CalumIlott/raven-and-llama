@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "raven-and-llama",
   "main": "worker.js",
+  "ai": { "binding": "AI" },
   "compatibility_date": "2026-10-31",
   "assets": {
     "directory": "./public",
