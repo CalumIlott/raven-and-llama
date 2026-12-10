@@ -139,3 +139,21 @@ test('timeline completes through ActivityEngine and records progress only once',
   assert.equal(app.submitHistoryTimelineAnswer(), false);
   assert.equal(context.activityScores.length, 1);
 });
+
+test('timeline redraw restores focus to the active card or position', () => {
+  const context = createHistoryContext();
+  const focused = [];
+  context.main.querySelector = selector => ({ focus: () => focused.push(selector) });
+  const app = context.app;
+  app.startHistoryTimelineActivity(() => 0);
+  assert.equal(focused.at(-1), '[data-action="history-event-select"]');
+  const eventId = app.historyTimelineGame.eventTray[0].id;
+  app.selectHistoryEvent(eventId);
+  assert.equal(focused.at(-1), `[data-action="history-event-select"][data-event-id="${eventId}"]`);
+  app.placeSelectedHistoryEvent(0);
+  assert.equal(focused.at(-1), '[data-action="history-timeline-place"][data-position-index="0"]');
+  app.placeSelectedHistoryEvent(0);
+  assert.equal(focused.at(-1), '[data-action="history-timeline-place"][data-position-index="0"]');
+  app.removeHistoryEvent(0);
+  assert.equal(focused.at(-1), `[data-action="history-event-select"][data-event-id="${eventId}"]`);
+});
