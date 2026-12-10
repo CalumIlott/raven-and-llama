@@ -152,3 +152,14 @@ The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` 
 Recipe URL import supports HTTPS pages from RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, Feeling Foodish, BBC Good Food, Jamie Oliver, and Budget Bytes. It reads Recipe JSON-LD and retains the supplied URL; redirects are not followed and sites may refuse automated requests. Review imported fields before saving. `POST /api/recipes/import` requires a signed-in session and a JSON body containing `url`.
 
 Recipes can have up to 30 tags and 30 labelled sources, each with an optional HTTP(S) link. For a book, enter its title and page as the source label. Line-specific notes use `ingredients | exact line text | note` or `instructions | exact line text | note`, one per line. The exact line must occur once in that section; when changing or removing it, update the note as well. This prevents a note from silently moving to another line.
+### Capture a recipe from an open page
+
+The optional `extensions/nest-recipe-capture` extension works in desktop Chrome and Edge. It uses active-tab permission only when you choose **Copy recipe** and copies structured recipe data and the page URL to your clipboard. It does not sign in to sites, send data to a server, or save recipes automatically. Query parameters are removed from the copied source URL.
+
+1. Download and extract the repository from `https://github.com/CalumIlott/raven-and-llama/archive/refs/heads/main.zip`, or use an existing up-to-date checkout. In Chrome open `chrome://extensions`, or in Edge open `edge://extensions`, and enable Developer mode.
+2. Choose **Load unpacked** and select the `extensions/nest-recipe-capture` folder from this repository.
+3. Open a recipe page you can access, open the Nest Kitchen Recipe Capture extension and choose **Copy recipe**.
+4. In The Nest Kitchen sign in, choose **Add a recipe**, open **Import recipe JSON or an AI transcription**, paste the copied JSON, and select **Fill form from JSON**.
+5. Review the ingredients, steps, source, and public/private setting before saving.
+
+The extension requires structured Recipe JSON-LD on the page. If none is present, it reports that it could not find a recipe; use manual entry or an AI transcription instead. It has not been tested against every page or against signed-in versions of Taste and Allrecipes, and site layouts and access policies can change.
