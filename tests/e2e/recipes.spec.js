@@ -10,6 +10,8 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await expect(page.getByLabel('Share this recipe publicly')).toBeChecked();
   await page.getByLabel('Share this recipe publicly').uncheck();
+  await page.getByText('Capture a recipe from an open page').click();
+  await expect(page.getByRole('link', { name: 'Extension installation instructions' })).toBeVisible();
   await page.getByText('Import recipe JSON or an AI transcription').click();
   await page.getByLabel('Recipe JSON').fill(JSON.stringify({ '@type': 'Recipe', name: 'Tomato Pasta', recipeCategory: 'Dinner', recipeIngredient: ['tomato', 'pasta'], recipeInstructions: [{ text: 'Cook together' }], url: 'https://example.com/recipe' }));
   await page.getByRole('button', { name: 'Fill form from JSON' }).click();

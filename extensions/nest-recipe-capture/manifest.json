@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Nest Kitchen Recipe Capture",
+  "version": "1.0.0",
+  "description": "Copy recipe details from the current page for review in The Nest Kitchen.",
+  "permissions": ["activeTab", "scripting", "clipboardWrite"],
+  "action": { "default_title": "Capture a recipe", "default_popup": "popup.html" }
+}
