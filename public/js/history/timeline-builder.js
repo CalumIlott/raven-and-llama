@@ -239,10 +239,10 @@ Object.assign(App.prototype, {
         pointsPerCorrect: events.length
       }
     });
-    this.renderHistoryTimelineActivity();
+    this.renderHistoryTimelineActivity('[data-action="history-event-select"]');
   },
 
-  renderHistoryTimelineActivity() {
+  renderHistoryTimelineActivity(focusSelector = null) {
     const game = this.historyTimelineGame;
     const main = document.getElementById('app-main');
     if (!game || !main) return;
@@ -267,7 +267,7 @@ Object.assign(App.prototype, {
           <div class="history-timeline-workspace__heading">
             <div>
               <p class="history-eyebrow">History &amp; Discovery</p>
-              <h1 id="history-timeline-title">${complete ? 'Timeline Complete!' : 'Timeline Builder'}</h1>
+              <h1 id="history-timeline-title" tabindex="-1">${complete ? 'Timeline Complete!' : 'Timeline Builder'}</h1>
               <p>Arrange events from earliest to most recent. Drag cards onto the timeline and drag placed events to reorder them, or select a card and position. Dates are approximate and appear after you finish.</p>
             </div>
             <span class="history-timeline-count">${game.placements.filter(Boolean).length} of ${game.events.length} placed</span>
@@ -336,6 +336,8 @@ Object.assign(App.prototype, {
     `;
     document.getElementById('history-event-fact').innerHTML = renderHistoryEventFact(inspectedEvent);
 
+    if (focusSelector) main.querySelector?.(focusSelector)?.focus();
+
     main.querySelectorAll('[data-history-drag-event-id]').forEach(source => {
       source.addEventListener('dragstart', event => {
         if (!event.dataTransfer) return;
@@ -369,7 +371,10 @@ Object.assign(App.prototype, {
     game.selectedEventId = event.id;
     game.inspectedEventId = event.id;
     game.message = `${event.title} selected. Choose a timeline position.`;
-    this.renderHistoryTimelineActivity();
+    const position = game.placements.indexOf(event.id);
+    this.renderHistoryTimelineActivity(position >= 0
+      ? `[data-action="history-timeline-place"][data-position-index="${position}"]`
+      : `[data-action="history-event-select"][data-event-id="${event.id}"]`);
     return true;
   },
 
@@ -380,7 +385,7 @@ Object.assign(App.prototype, {
       const eventId = game.placements[positionIndex];
       if (eventId) return this.selectHistoryEvent(eventId);
       game.message = 'Choose an event card before choosing an empty position.';
-      this.renderHistoryTimelineActivity();
+      this.renderHistoryTimelineActivity(`[data-action="history-timeline-place"][data-position-index="${positionIndex}"]`);
       return false;
     }
     const placements = placeHistoryEvent(game.placements, game.selectedEventId, positionIndex, game.events);
@@ -388,7 +393,7 @@ Object.assign(App.prototype, {
     game.placements = placements;
     game.selectedEventId = null;
     game.message = 'Event placed. Choose another card or check the timeline when all positions are filled.';
-    this.renderHistoryTimelineActivity();
+    this.renderHistoryTimelineActivity(`[data-action="history-timeline-place"][data-position-index="${positionIndex}"]`);
     return true;
   },
 
@@ -418,10 +423,11 @@ Object.assign(App.prototype, {
       positionIndex >= game.placements.length || !game.placements[positionIndex]) {
       return false;
     }
+    const eventId = game.placements[positionIndex];
     game.placements[positionIndex] = null;
     game.selectedEventId = null;
     game.message = `Position ${positionIndex + 1} cleared. The event is back in the card tray.`;
-    this.renderHistoryTimelineActivity();
+    this.renderHistoryTimelineActivity(`[data-action="history-event-select"][data-event-id="${eventId}"]`);
     return true;
   },
 
@@ -444,7 +450,7 @@ Object.assign(App.prototype, {
       game.mismatches = getHistoryTimelineMismatches(game.placements, game.events);
       game.message = 'Some events are out of order. Use the clues and try again.';
     }
-    this.renderHistoryTimelineActivity();
+    this.renderHistoryTimelineActivity(correct ? '#history-timeline-title' : '[data-action="history-timeline-retry"]');
     return correct;
   },
 
@@ -455,7 +461,7 @@ Object.assign(App.prototype, {
     game.submitted = false;
     game.mismatches = [];
     game.message = 'Move the misplaced events, then check the timeline again.';
-    this.renderHistoryTimelineActivity();
+    this.renderHistoryTimelineActivity('[data-action="history-timeline-place"]');
     return true;
   },
 
