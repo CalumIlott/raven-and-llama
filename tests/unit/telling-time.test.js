@@ -138,3 +138,16 @@ test('telling-time transitions focus the question, feedback action, and results'
   assert.equal(focused.at(-1), 'h1');
   assert.match(main.innerHTML, /Activity complete!/);
 });
+
+test('telling-time menu focuses its activity choices when shown', () => {
+  const focused = [];
+  const main = { innerHTML: '', dataset: {}, querySelector: selector => ({ focus: () => focused.push(selector) }) };
+  const context = createBrowserContext({
+    App: class App { rememberModule() {} updateHeader() {} },
+    document: { getElementById: id => id === 'app-main' ? main : null }
+  });
+  loadBrowserScripts(context, 'public/js/mathmasters/telling-time.js');
+  new context.App().showTellingTime();
+  assert.equal(focused.at(-1), '#time-activity-menu-title');
+  assert.match(main.innerHTML, /id="time-activity-menu-title" tabindex="-1"/);
+});

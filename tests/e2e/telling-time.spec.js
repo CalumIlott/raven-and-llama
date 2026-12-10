@@ -117,3 +117,13 @@ test('Telling Time keeps keyboard focus through answers, retry, and the next que
   await expect(heading).toBeFocused();
   await expect(page.getByRole('progressbar', { name: 'Activity progress' })).toHaveJSProperty('value', 2);
 });
+
+test('returning to Telling Time activities focuses the activity menu', async ({ page }) => {
+  await setupApp(page);
+  await page.goto('/telling-time');
+  await page.getByRole('button', { name: "O'Clock & Half Past" }).click();
+  await page.getByRole('button', { name: 'Activities', exact: false }).click();
+  await expect(page.getByRole('heading', { name: 'Choose an activity' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: "O'Clock & Half Past" })).toBeFocused();
+});
