@@ -32,6 +32,21 @@ try {
       [cssOutput, path.join(projectRoot, 'public', 'css', 'tailwind.css')],
       [confettiOutput, path.join(projectRoot, 'public', 'js', 'vendor', 'confetti.js')]
     ];
+    const ocrPath = path.join(projectRoot, 'public', 'js', 'vendor', 'ocr');
+    const tessPath = path.dirname(require.resolve('tesseract.js/package.json'));
+    const corePath = path.dirname(require.resolve('tesseract.js-core/package.json'));
+    const langPath = path.dirname(require.resolve('@tesseract.js-data/eng/package.json'));
+    generatedAssets.push(
+      [path.join(tessPath, 'dist', 'tesseract.min.js'), path.join(ocrPath, 'tesseract.min.js')],
+      [path.join(tessPath, 'dist', 'worker.min.js'), path.join(ocrPath, 'worker.min.js')],
+      [path.join(tessPath, 'dist', 'tesseract.min.js.LICENSE.txt'), path.join(ocrPath, 'tesseract.min.js.LICENSE.txt')],
+      [path.join(tessPath, 'dist', 'worker.min.js.LICENSE.txt'), path.join(ocrPath, 'worker.min.js.LICENSE.txt')],
+      [path.join(corePath, 'tesseract-core-lstm.wasm.js'), path.join(ocrPath, 'tesseract-core-lstm.wasm.js')],
+      [path.join(corePath, 'tesseract-core-simd-lstm.wasm.js'), path.join(ocrPath, 'tesseract-core-simd-lstm.wasm.js')],
+      [path.join(langPath, '4.0.0_best_int', 'eng.traineddata.gz'), path.join(ocrPath, 'eng.traineddata.gz')],
+      [path.join(tessPath, 'LICENSE.md'), path.join(ocrPath, 'tesseract-LICENSE.md')],
+      [path.join(corePath, 'LICENSE'), path.join(ocrPath, 'tesseract-core-LICENSE')]
+    );
     for (const [expectedPath, committedPath] of generatedAssets) {
       if (!fs.existsSync(committedPath) || !fs.readFileSync(expectedPath).equals(fs.readFileSync(committedPath))) {
         process.stderr.write(`Generated asset is missing or stale: ${path.relative(projectRoot, committedPath)}\n`);

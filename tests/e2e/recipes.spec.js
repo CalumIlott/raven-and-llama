@@ -19,7 +19,7 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.getByLabel('Tags').fill('family, favourite');
   await page.getByLabel('Sources').fill('Family cookbook, page 8 |\nWebsite | https://example.com/inspiration');
   await page.getByLabel('Notes for individual lines').fill('ingredients | tomato | Use ripe tomatoes');
-  await page.getByLabel('Photo').setInputFiles('public/assets/raven-llama-home-logo.png');
+  await page.getByLabel('Photo', { exact: true }).setInputFiles('public/assets/raven-llama-home-logo.png');
   await page.getByRole('button', { name: 'Save recipe' }).click();
   const card = page.getByRole('button', { name: /Tomato Pasta/ });
   await expect(card).toBeVisible();
