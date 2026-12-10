@@ -326,7 +326,7 @@ Object.assign(App.prototype, {
       main.innerHTML = `
         <div class="max-w-xl mx-auto px-4 py-12 text-center">
           <div class="text-5xl mb-4" aria-hidden="true">🎉</div>
-          <h1 class="font-ninja text-3xl text-amber-300 font-bold mb-3">Activity complete!</h1>
+          <h1 tabindex="-1" class="font-ninja text-3xl text-amber-300 font-bold mb-3">Activity complete!</h1>
           <p class="text-white text-xl mb-2">${activity.score} out of ${activity.questions.length} correct</p>
           <p class="text-slate-400 mb-8">${activity.mode.title}</p>
           <div class="flex flex-col sm:flex-row justify-center gap-3">
@@ -335,6 +335,7 @@ Object.assign(App.prototype, {
           </div>
         </div>
       `;
+      main.querySelector?.('h1')?.focus();
       return;
     }
 
@@ -393,7 +394,7 @@ Object.assign(App.prototype, {
         </div>
         <progress class="time-activity-progress" aria-label="Activity progress" value="${activity.index + 1}" max="${activity.questions.length}"></progress>
         <section class="rounded-3xl bg-slate-900 border-2 border-slate-700 p-5 sm:p-8 text-center">
-          <h1 class="font-ninja text-xl sm:text-2xl text-white font-bold mb-5">${question.display === 'digital' ? 'Which analogue clock shows this time?' : question.display === 'interactive' ? 'Set the clock to this time' : 'What digital time does this clock show?'}</h1>
+          <h1 tabindex="-1" class="font-ninja text-xl sm:text-2xl text-white font-bold mb-5">${question.display === 'digital' ? 'Which analogue clock shows this time?' : question.display === 'interactive' ? 'Set the clock to this time' : 'What digital time does this clock show?'}</h1>
           <div class="flex justify-center mb-6">${prompt}</div>
           ${question.display === 'interactive' ? interactiveClock : `<div class="grid grid-cols-2 gap-3 max-w-xl mx-auto">${options}</div>`}
           ${feedback}
@@ -401,6 +402,9 @@ Object.assign(App.prototype, {
       </div>
     `;
     if (question.display === 'interactive' && !answered) this.attachTimeActivityClock();
+    const focusSelector = !answered ? 'h1'
+      : activity.selected === question.answer ? '[data-action="time-next"]' : '[data-action="time-retry-answer"]';
+    main.querySelector?.(focusSelector)?.focus();
   }
 });
 

@@ -109,3 +109,32 @@ test('telling-time feedback teaches clock reading and lets learners retry', () =
   assert.equal(app.timeActivity.selected, null);
   assert.equal(app.timeActivityEngine.answered, false);
 });
+
+test('telling-time transitions focus the question, feedback action, and results', () => {
+  const focused = [];
+  const main = { innerHTML: '', dataset: {}, querySelector: selector => ({ focus: () => focused.push(selector) }) };
+  const context = createBrowserContext({
+    App: class App {},
+    document: { getElementById: id => id === 'app-main' ? main : null }
+  });
+  loadActivityEngine(context);
+  loadBrowserScripts(context, 'public/js/mathmasters/telling-time.js');
+  const app = new context.App();
+  app.startTimeActivity('hours');
+  assert.equal(focused.at(-1), 'h1');
+  const question = app.timeActivity.questions[0];
+  app.answerTimeActivity(question.options.find(option => option !== question.answer));
+  assert.equal(focused.at(-1), '[data-action="time-retry-answer"]');
+  app.retryTimeActivityAnswer();
+  assert.equal(focused.at(-1), 'h1');
+  app.answerTimeActivity(question.answer);
+  assert.equal(focused.at(-1), '[data-action="time-next"]');
+  app.advanceTimeActivity();
+  assert.equal(focused.at(-1), 'h1');
+  while (!app.timeActivity.complete) {
+    app.answerTimeActivity(app.timeActivity.questions[app.timeActivity.index].answer);
+    app.advanceTimeActivity();
+  }
+  assert.equal(focused.at(-1), 'h1');
+  assert.match(main.innerHTML, /Activity complete!/);
+});

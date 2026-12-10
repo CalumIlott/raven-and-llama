@@ -35,6 +35,7 @@ test('Set the Clock supports mouse dragging, proportional hour movement, and key
   await expect(page.locator('#time-clock-current')).toHaveText(`Your clock shows ${targetHour}:${targetMinute}.`);
   await page.getByRole('button', { name: 'Check my clock' }).click();
   await expect(page.locator('.educational-feedback')).toContainText('Correct! Great time telling!');
+  await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused();
 });
 
 test('Set the Clock is touch accessible on mobile and minute rollover advances the hour', async ({ page }) => {
@@ -93,4 +94,26 @@ test('Maths World provides a route to Telling Time', async ({ page }) => {
   await page.getByRole('button', { name: 'Telling Time', exact: true }).click();
   await expect(page).toHaveURL(/\/telling-time$/);
   await expect(page.getByRole('heading', { name: 'Telling Time', exact: true })).toBeVisible();
+});
+
+test('Telling Time keeps keyboard focus through answers, retry, and the next question', async ({ page }) => {
+  await setupApp(page);
+  await page.goto('/telling-time');
+  await page.getByRole('button', { name: "O'Clock & Half Past" }).click();
+  const heading = page.getByRole('heading', { name: 'What digital time does this clock show?' });
+  await expect(heading).toBeFocused();
+  const question = await page.evaluate(() => window.app.timeActivity.questions[0]);
+  const wrong = question.options.find(option => option !== question.answer);
+  const wrongButton = page.locator('[data-action="time-answer"][data-answer="' + wrong + '"]');
+  await wrongButton.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(heading).toBeFocused();
+  await page.locator('[data-action="time-answer"][data-answer="' + question.answer + '"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(heading).toBeFocused();
+  await expect(page.getByRole('progressbar', { name: 'Activity progress' })).toHaveJSProperty('value', 2);
 });
