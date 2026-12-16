@@ -278,6 +278,7 @@ class ProfileManager {
 
   static async refreshSession() {
     if (!ProfileManager.account) return false;
+    const accountId = ProfileManager.account.id;
     await ProfileManager.flush();
     try {
       const data = await ProfileManager.requestApi('/api/auth/session');
@@ -289,7 +290,10 @@ class ProfileManager {
       return false;
     } finally {
       window.app?.updateHeader();
-      window.app?.refreshCurrentView();
+      // Returning from a native picker triggers focus; keep a same-account draft.
+      const keepRecipeDraft = window.app?.currentView === 'recipes' &&
+        ProfileManager.account?.id === accountId && document.getElementById('nest-form');
+      if (!keepRecipeDraft) window.app?.refreshCurrentView();
     }
   }
 
