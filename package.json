@@ -30,7 +30,7 @@
     "ajv": "^8.17.1",
     "canvas-confetti": "^1.9.4",
     "tailwindcss": "4.3.5",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.172.1"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
