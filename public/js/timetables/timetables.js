@@ -162,6 +162,9 @@ Object.assign(App.prototype, {
           <p class="text-slate-300 text-xs mb-3">Tap two numbers whose multiplication equals the target product!</p>
           <div class="play-arcade-target text-yellow-300 font-ninja text-2xl font-bold mb-4 bg-slate-950 p-3 rounded-2xl border border-slate-800" id="tt-target"></div>
           <div id="tt-cards" class="play-arcade-grid grid grid-cols-4 gap-3 my-2"></div>
+          <p id="tt-feedback" role="status" aria-live="polite" class="text-slate-200 text-sm mt-4">Choose two numbers to make the target.</p>
+          <button type="button" id="tt-retry" data-action="times-table-retry" hidden class="mt-3 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold">Try again</button>
+          <button type="button" id="tt-next" data-action="times-table-next" hidden class="mt-3 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold">Next product</button>
         </div>
       </div>
     `;
@@ -172,58 +175,84 @@ Object.assign(App.prototype, {
   ttNextRound() {
     const a = QuestionGenerator.randomInt(2, 12);
     const b = QuestionGenerator.randomInt(2, 12);
-    const target = a * b;
     const targetEl = document.getElementById('tt-target');
-    if (!targetEl) return;
-    targetEl.textContent = `Target Product: ${target}`;
-
-    const factors = [a, b, QuestionGenerator.randomInt(2, 12), QuestionGenerator.randomInt(2, 12)];
-    const cards = QuestionGenerator.shuffle(factors.map((v, i) => ({ v, i })));
-    let picked = [];
-    this.ttResolving = false;
-
     const cardsContainer = document.getElementById('tt-cards');
-    if (!cardsContainer) return;
-
+    if (!targetEl || !cardsContainer) return;
+    const cards = QuestionGenerator.shuffle([a, b, QuestionGenerator.randomInt(2, 12), QuestionGenerator.randomInt(2, 12)].map((v, i) => ({ v, i })));
+    this.ttRound = { target: a * b, cards, picked: [], state: 'playing' };
+    targetEl.textContent = `Target Product: ${this.ttRound.target}`;
+    document.getElementById('tt-feedback').textContent = 'Choose two numbers to make the target.';
+    document.getElementById('tt-retry').hidden = true;
+    document.getElementById('tt-next').hidden = true;
     cardsContainer.innerHTML = cards.map(c => `
-      <button id="tt-card-${c.i}"
+      <button type="button" id="tt-card-${c.i}" aria-pressed="false" aria-describedby="tt-target"
               class="play-arcade-card btn-ninja aspect-square bg-indigo-950 border-2 border-indigo-600 hover:border-yellow-400 rounded-2xl text-white text-2xl font-ninja font-bold transition flex items-center justify-center shadow-lg"
               data-action="times-table-pick" data-id="${c.i}" data-value="${c.v}">
         ${c.v}
       </button>
     `).join('');
+    document.getElementById(`tt-card-${cards[0].i}`)?.focus();
+  },
 
-    this.ttPick = (id, val) => {
-      if (this.ttResolving || picked.some(p => p.id === id)) return;
-      const card = document.getElementById(`tt-card-${id}`);
-      picked.push({ id, val });
-      card?.classList.add('is-selected');
+  ttPick(id, val) {
+    const round = this.ttRound;
+    if (!round || round.state !== 'playing' || !round.cards.some(card => card.i === id && card.v === val)) return;
+    const card = document.getElementById(`tt-card-${id}`);
+    const existing = round.picked.findIndex(item => item.id === id);
+    if (existing >= 0) {
+      round.picked.splice(existing, 1);
+      card?.classList.remove('is-selected');
+      card?.setAttribute('aria-pressed', 'false');
+      document.getElementById('tt-feedback').textContent = 'Selection removed. Choose two numbers to make the target.';
+      return;
+    }
+    round.picked.push({ id, val });
+    card?.classList.add('is-selected');
+    card?.setAttribute('aria-pressed', 'true');
+    if (round.picked.length < 2) {
+      document.getElementById('tt-feedback').textContent = `${val} selected. Choose another number.`;
+      return;
+    }
+    const [first, second] = round.picked;
+    const product = first.val * second.val;
+    const isMatch = product === round.target;
+    round.state = isMatch ? 'correct' : 'incorrect';
+    round.cards.forEach(({ i }) => { const button = document.getElementById(`tt-card-${i}`); if (button) button.disabled = true; });
+    round.picked.forEach(({ id: pickedId }) => {
+      const button = document.getElementById(`tt-card-${pickedId}`);
+      button?.classList.remove('is-selected');
+      button?.classList.add(isMatch ? 'is-correct' : 'is-wrong');
+    });
+    this.ttScore = isMatch ? this.ttScore + 15 : Math.max(0, this.ttScore - 5);
+    const score = document.getElementById('tt-score');
+    if (score) score.textContent = this.ttScore;
+    document.getElementById('tt-feedback').textContent = isMatch
+      ? `${first.val} × ${second.val} = ${product}. You found the target!`
+      : `${first.val} × ${second.val} = ${product}. The target is ${round.target}. Try another pair.`;
+    if (isMatch) window.soundFX?.playCorrect(); else window.soundFX?.playWrong();
+    const action = document.getElementById(isMatch ? 'tt-next' : 'tt-retry');
+    action.hidden = false;
+    action.focus();
+  },
 
-      if (picked.length < 2) return;
-      this.ttResolving = true;
-      const isMatch = picked[0].val * picked[1].val === target;
+  ttRetryRound() {
+    const round = this.ttRound;
+    if (!round || round.state !== 'incorrect') return;
+    round.picked = [];
+    round.state = 'playing';
+    round.cards.forEach(({ i }) => {
+      const card = document.getElementById(`tt-card-${i}`);
+      if (!card) return;
+      card.disabled = false;
+      card.classList.remove('is-wrong');
+      card.setAttribute('aria-pressed', 'false');
+    });
+    document.getElementById('tt-retry').hidden = true;
+    document.getElementById('tt-feedback').textContent = 'Choose another pair for the same target.';
+    document.getElementById(`tt-card-${round.cards[0].i}`)?.focus();
+  },
 
-      picked.forEach(({ id: pickedId }) => {
-        const pickedCard = document.getElementById(`tt-card-${pickedId}`);
-        pickedCard?.classList.remove('is-selected');
-        pickedCard?.classList.add(isMatch ? 'is-correct' : 'is-wrong');
-      });
-
-      if (isMatch) {
-        this.ttScore += 15;
-        const scoreEl = document.getElementById('tt-score');
-        if (scoreEl) scoreEl.textContent = this.ttScore;
-        window.soundFX?.playCorrect();
-      } else {
-        this.ttScore = Math.max(0, this.ttScore - 5);
-        const scoreEl = document.getElementById('tt-score');
-        if (scoreEl) scoreEl.textContent = this.ttScore;
-        window.soundFX?.playWrong();
-      }
-
-      setTimeout(() => {
-        if (document.getElementById('tt-cards')) this.ttNextRound();
-      }, 700);
-    };
+  ttAdvanceRound() {
+    if (this.ttRound?.state === 'correct') this.ttNextRound();
   }
 });
