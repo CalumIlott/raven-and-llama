@@ -43,6 +43,7 @@ try {
       [path.join(tessPath, 'dist', 'worker.min.js.LICENSE.txt'), path.join(ocrPath, 'worker.min.js.LICENSE.txt')],
       [path.join(corePath, 'tesseract-core-lstm.wasm.js'), path.join(ocrPath, 'tesseract-core-lstm.wasm.js')],
       [path.join(corePath, 'tesseract-core-simd-lstm.wasm.js'), path.join(ocrPath, 'tesseract-core-simd-lstm.wasm.js')],
+      [path.join(corePath, 'tesseract-core-relaxedsimd-lstm.wasm.js'), path.join(ocrPath, 'tesseract-core-relaxedsimd-lstm.wasm.js')],
       [path.join(langPath, '4.0.0_best_int', 'eng.traineddata.gz'), path.join(ocrPath, 'eng.traineddata.gz')],
       [path.join(tessPath, 'LICENSE.md'), path.join(ocrPath, 'tesseract-LICENSE.md')],
       [path.join(corePath, 'LICENSE'), path.join(ocrPath, 'tesseract-core-LICENSE')]

@@ -19,12 +19,20 @@ test('reads a printed recipe photo on device and offers the advanced cloud optio
   });
   await page.getByLabel('Choose a photo').setInputFiles({ name: 'recipe.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   let cloudCalls = 0;
+  const coreRequests = [];
+  page.on('request', request => {
+    if (request.url().includes('/js/vendor/ocr/tesseract-core-')) coreRequests.push(request.url());
+  });
+  // Match the browser capability probe used by the Tesseract worker.
+  const relaxedSimd = await page.evaluate(() => WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 15, 1, 13, 0, 65, 1, 253, 15, 65, 2, 253, 15, 253, 128, 2, 11])));
   await page.route('**/api/recipes/photo', async route => { cloudCalls++; await route.abort(); });
   await expect(page.locator('#nest-photo-status')).toContainText('Reading complete', { timeout: 90000 });
   await expect(page.getByRole('button', { name: 'Read on this device again (free)' })).toBeEnabled();
   await expect(page.getByRole('textbox', { name: 'Ingredients One per line' })).toHaveValue(/eggs/i);
   await expect(page.getByRole('textbox', { name: 'Method One step per line' })).toHaveValue(/bake/i);
   expect(cloudCalls).toBe(0);
+  expect(coreRequests).toHaveLength(1);
+  if (relaxedSimd) expect(coreRequests[0]).toContain('/tesseract-core-relaxedsimd-lstm.wasm.js');
   await expect(page.getByLabel('Or take a photo')).toHaveAttribute('capture', 'environment');
 });
 
