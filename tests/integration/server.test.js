@@ -88,6 +88,10 @@ test('accounts persist securely and progress stays private to the authenticated 
   const ocrWorker = await fetch(`${baseUrl}/js/vendor/ocr/worker.min.js`);
   assert.equal(ocrWorker.status, 200);
   assert.match(ocrWorker.headers.get('content-security-policy'), /'wasm-unsafe-eval'/);
+  const relaxedOcrCore = await fetch(`${baseUrl}/js/vendor/ocr/tesseract-core-relaxedsimd-lstm.wasm.js`);
+  assert.equal(relaxedOcrCore.status, 200);
+  assert.match(relaxedOcrCore.headers.get('content-type'), /javascript/);
+  await relaxedOcrCore.body.cancel();
   assert.doesNotMatch(home.headers.get('content-security-policy'), /'wasm-unsafe-eval'/);
   const favicon = await fetch(`${baseUrl}/assets/raven-llama-logo.svg`);
   assert.equal(favicon.status, 200);

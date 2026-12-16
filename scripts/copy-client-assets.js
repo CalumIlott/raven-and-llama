@@ -21,6 +21,7 @@ for (const [source, name] of [
   [path.join(tesseractDirectory, 'dist', 'worker.min.js.LICENSE.txt'), 'worker.min.js.LICENSE.txt'],
   [path.join(coreDirectory, 'tesseract-core-lstm.wasm.js'), 'tesseract-core-lstm.wasm.js'],
   [path.join(coreDirectory, 'tesseract-core-simd-lstm.wasm.js'), 'tesseract-core-simd-lstm.wasm.js'],
+  [path.join(coreDirectory, 'tesseract-core-relaxedsimd-lstm.wasm.js'), 'tesseract-core-relaxedsimd-lstm.wasm.js'],
   [path.join(languageDirectory, '4.0.0_best_int', 'eng.traineddata.gz'), 'eng.traineddata.gz'],
   [path.join(tesseractDirectory, 'LICENSE.md'), 'tesseract-LICENSE.md'],
   [path.join(coreDirectory, 'LICENSE'), 'tesseract-core-LICENSE']

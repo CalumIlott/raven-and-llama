@@ -103,6 +103,10 @@ test('local Worker enforces account boundaries, rate limits, and security header
   const ocrWorker = await fetch(`${baseUrl}/js/vendor/ocr/worker.min.js`);
   assert.equal(ocrWorker.status, 200);
   assert.match(ocrWorker.headers.get('content-security-policy'), /'wasm-unsafe-eval'/);
+  const relaxedOcrCore = await fetch(`${baseUrl}/js/vendor/ocr/tesseract-core-relaxedsimd-lstm.wasm.js`);
+  assert.equal(relaxedOcrCore.status, 200);
+  assert.match(relaxedOcrCore.headers.get('content-type'), /javascript/);
+  await relaxedOcrCore.body.cancel();
   const home = await fetch(baseUrl);
   assert.equal(home.status, 200);
   assert.doesNotMatch(home.headers.get('content-security-policy'), /'wasm-unsafe-eval'/);
