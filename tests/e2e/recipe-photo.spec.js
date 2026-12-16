@@ -77,7 +77,8 @@ test('photo selection gives clear errors and supports retry on a narrow screen',
   await expect(page.locator('#nest-photo-status')).toContainText('Choose a JPEG, PNG or WebP');
   await expect(page.getByRole('button', { name: 'Read on this device again (free)' })).toBeEnabled();
   await expect(page.getByText('Advanced: cloud vision (limited)')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  const overflow = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, elements: Array.from(document.querySelectorAll('body *')).filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => el.tagName + '.' + el.className).slice(0, 12) }));
+  expect(overflow.documentWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.width);
 });
 
 
