@@ -52,3 +52,24 @@ test('Number Builder creates a fixed quiz with stable question IDs and validated
   assert.throws(() => context.NumberBuilder.generateQuestions('easy', 0), /question count must be between/);
   assert.throws(() => context.NumberBuilder.generateQuestions('easy', 21), /question count must be between/);
 });
+
+test('Number Builder removes one placed tile while retaining the others', () => {
+  const context = loadNumberBuilder();
+  const app = new context.App();
+  app.numberBuilderGame = { questions: [{ options: [2, 4, 6, 8] }], index: 0, selected: [2, 6, 4] };
+  app.numberBuilderEngine = { answered: false };
+  let renders = 0;
+  app.renderNumberBuilderQuestion = () => { renders++; };
+  app.removeNumberBuilderTile(1);
+  assert.deepEqual(app.numberBuilderGame.selected, [2, 4]);
+  assert.equal(app.numberBuilderGame.focusReturnedTile, 6);
+  assert.equal(renders, 1);
+  app.removeNumberBuilderTile(-1);
+  app.removeNumberBuilderTile(2);
+  app.removeNumberBuilderTile(0.5);
+  assert.deepEqual(app.numberBuilderGame.selected, [2, 4]);
+  app.numberBuilderEngine.answered = true;
+  app.removeNumberBuilderTile(0);
+  assert.deepEqual(app.numberBuilderGame.selected, [2, 4]);
+  assert.equal(renders, 1);
+});

@@ -359,7 +359,9 @@ Object.assign(App.prototype, {
     const arena = document.getElementById('number-builder-arena');
     if (!game || !arena) return;
     const focusNextTile = game.focusNextTile;
+    const focusReturnedTile = game.focusReturnedTile;
     game.focusNextTile = false;
+    game.focusReturnedTile = null;
 
     if (game.index >= game.questions.length) {
       arena.innerHTML = `
@@ -393,7 +395,7 @@ Object.assign(App.prototype, {
     const slots = question.correctOrder.map((_, index) => {
       const value = game.selected[index];
       return `<li class="flex min-h-14 min-w-14 items-center justify-center rounded-xl border-2 ${value === undefined ? 'border-dashed border-slate-600 bg-slate-950 text-slate-400' : 'number-builder-slot--filled border-sky-500 bg-sky-950 text-xl font-bold text-white'}">
-        ${value === undefined ? `<span class="sr-only">Position ${index + 1}, empty</span><span aria-hidden="true">?</span>` : `<span aria-label="Position ${index + 1}: ${value}">${value}</span>`}
+        ${value === undefined ? `<span class="sr-only">Position ${index + 1}, empty</span><span aria-hidden="true">?</span>` : answered ? `<span aria-label="Position ${index + 1}: ${value}">${value}</span>` : `<button type="button" data-action="number-builder-remove" data-index="${index}" aria-label="Remove ${value} from position ${index + 1}" class="min-h-14 min-w-14 px-3">${value}</button>`}
       </li>`;
     }).join('');
     const tiles = question.options.map(value => `
@@ -416,7 +418,9 @@ Object.assign(App.prototype, {
           <span class="text-sm font-bold text-white" aria-label="Score">${this.numberBuilderEngine.score} / ${game.questions.length}</span>
         </div>
         <h2 class="text-center font-ninja text-xl font-bold text-white">${question.prompt}</h2>
+        <p class="mt-3 text-center text-sm text-slate-300">Select a placed number to remove it; later numbers move left.</p>
         <ol aria-label="Your number order" class="my-6 flex flex-wrap justify-center gap-2">${slots}</ol>
+        <p role="status" aria-live="polite" class="sr-only">${game.sequenceMessage || ''}</p>
         <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Choose number tiles">${tiles}</div>
         <div class="mt-5 flex flex-wrap justify-center gap-3">
           <button type="button" data-action="number-builder-check" ${game.selected.length !== question.correctOrder.length || answered ? 'disabled' : ''}
@@ -426,7 +430,9 @@ Object.assign(App.prototype, {
         ${feedback}
       </section>
     `;
-    if (focusNextTile) {
+    if (focusReturnedTile !== null && focusReturnedTile !== undefined) {
+      arena.querySelector(`[data-action="number-builder-pick"][data-value="${focusReturnedTile}"]`)?.focus();
+    } else if (focusNextTile) {
       const nextTile = arena.querySelector('[data-action="number-builder-pick"]:not(:disabled)');
       (nextTile || arena.querySelector('[data-action="number-builder-check"]'))?.focus();
     }
@@ -439,7 +445,18 @@ Object.assign(App.prototype, {
       !Number.isInteger(value) || !question.options.includes(value) ||
       game.selected.includes(value) || game.selected.length >= question.correctOrder.length) return;
     game.selected.push(value);
+    game.sequenceMessage = `${value} added at position ${game.selected.length}.`;
     game.focusNextTile = true;
+    this.renderNumberBuilderQuestion();
+  },
+
+  removeNumberBuilderTile(index) {
+    const game = this.numberBuilderGame;
+    if (!game || this.numberBuilderEngine.answered || !Number.isInteger(index) ||
+      index < 0 || index >= game.selected.length) return;
+    const [value] = game.selected.splice(index, 1);
+    game.sequenceMessage = `${value} removed from position ${index + 1}. Later numbers move left.`;
+    game.focusReturnedTile = value;
     this.renderNumberBuilderQuestion();
   },
 
@@ -461,6 +478,7 @@ Object.assign(App.prototype, {
     const game = this.numberBuilderGame;
     if (!game || this.numberBuilderEngine.answered) return;
     game.selected = [];
+    game.sequenceMessage = 'Sequence cleared.';
     game.focusNextTile = true;
     this.renderNumberBuilderQuestion();
   },
@@ -470,6 +488,7 @@ Object.assign(App.prototype, {
     if (!game || !this.numberBuilderEngine.allowRetry()) return;
     game.selected = [];
     game.lastAnswerCorrect = null;
+    game.sequenceMessage = '';
     game.focusNextTile = true;
     this.renderNumberBuilderQuestion();
   },
@@ -481,6 +500,7 @@ Object.assign(App.prototype, {
     game.index = hasNext ? this.numberBuilderEngine.currentIndex : game.questions.length;
     game.selected = [];
     game.lastAnswerCorrect = null;
+    game.sequenceMessage = '';
     game.focusNextTile = true;
     this.renderNumberBuilderQuestion();
   },
