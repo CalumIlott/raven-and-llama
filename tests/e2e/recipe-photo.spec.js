@@ -8,7 +8,7 @@ test('reads a printed recipe photo on device and offers the advanced cloud optio
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await page.getByText('Read a recipe photo').click();
-  await expect(page.getByRole('button', { name: 'Read on this device (free)' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read on this device again (free)' })).toBeDisabled();
   await expect(page.getByText('Advanced: cloud vision (limited)')).toBeVisible();
   const png = await page.evaluate(() => {
     const canvas = document.createElement('canvas'); canvas.width = 1500; canvas.height = 900;
@@ -20,8 +20,8 @@ test('reads a printed recipe photo on device and offers the advanced cloud optio
   await page.getByLabel('Choose a photo').setInputFiles({ name: 'recipe.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   let cloudCalls = 0;
   await page.route('**/api/recipes/photo', async route => { cloudCalls++; await route.abort(); });
-  await page.getByRole('button', { name: 'Read on this device (free)' }).click();
-  await expect(page.locator('#nest-photo-status')).toContainText('Read on this device', { timeout: 90000 });
+  await expect(page.locator('#nest-photo-status')).toContainText('Reading complete', { timeout: 90000 });
+  await expect(page.getByRole('button', { name: 'Read on this device again (free)' })).toBeEnabled();
   await expect(page.getByRole('textbox', { name: 'Ingredients One per line' })).toHaveValue(/eggs/i);
   await expect(page.getByRole('textbox', { name: 'Method One step per line' })).toHaveValue(/bake/i);
   expect(cloudCalls).toBe(0);
@@ -37,8 +37,10 @@ test('advanced cloud vision is opt-in and fills an editable draft', async ({ pag
   await page.getByText('Read a recipe photo').click();
   let calls = 0;
   await page.route('**/api/recipes/photo', async route => { calls++; await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { title: 'Family cake', ingredients: 'Flour', instructions: 'Bake', notes: '', servings: '', time: '' } }) }); });
+  await page.evaluate(() => { window.RecipePhoto.readOnDevice = async () => ({ text: 'Ingredients\nFlour\nMethod\nBake', recipe: { ingredients: 'Flour', instructions: 'Bake' } }); });
   const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 20; c.height = 20; return c.toDataURL('image/png').split(',')[1]; });
   await page.getByLabel('Choose a photo').setInputFiles({ name: 'recipe.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await expect(page.locator('#nest-photo-status')).toContainText('Reading complete');
   expect(calls).toBe(0);
   await page.getByText('Advanced: cloud vision (limited)').click();
   await expect(page.getByText(/five attempts per UTC day/)).toBeVisible();
@@ -46,4 +48,48 @@ test('advanced cloud vision is opt-in and fills an editable draft', async ({ pag
   await expect(page.getByLabel('Recipe name')).toHaveValue('Family cake');
   expect(calls).toBe(1);
   await expect(page.getByRole('button', { name: 'Save recipe' })).toBeVisible();
+});
+
+
+test('returning from a photo picker preserves the recipe draft', async ({ page }) => {
+  await page.goto('/');
+  const username = `picker${Date.now()}`;
+  expect(await page.evaluate(async username => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: 'secure password 123' }) })).status, username)).toBe(201);
+  await page.goto('/recipes');
+  await page.getByRole('button', { name: '+ Add a recipe' }).click();
+  await page.getByLabel('Recipe name').fill('Unfinished cake');
+  await page.getByText('Read a recipe photo').click();
+  await page.evaluate(() => window.ProfileManager.refreshSession());
+  await expect(page.getByLabel('Recipe name')).toHaveValue('Unfinished cake');
+  await expect(page.getByLabel('Choose a photo')).toBeVisible();
+});
+
+
+test('photo selection gives clear errors and supports retry on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const username = `mobilephoto${Date.now()}`;
+  expect(await page.evaluate(async username => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: 'secure password 123' }) })).status, username)).toBe(201);
+  await page.goto('/recipes');
+  await page.getByRole('button', { name: '+ Add a recipe' }).click();
+  await page.getByText('Read a recipe photo').click();
+  await page.getByLabel('Choose a photo').setInputFiles({ name: 'wrong.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
+  await expect(page.locator('#nest-photo-status')).toContainText('Choose a JPEG, PNG or WebP');
+  await expect(page.getByRole('button', { name: 'Read on this device again (free)' })).toBeEnabled();
+  await expect(page.getByText('Advanced: cloud vision (limited)')).toBeVisible();
+  const overflow = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, elements: Array.from(document.querySelectorAll('body *')).filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => el.tagName + '.' + el.className).slice(0, 12) }));
+  expect(overflow.documentWidth, JSON.stringify(overflow)).toBeLessThanOrEqual(overflow.width);
+});
+
+
+test('an expired session closes the recipe draft on refresh', async ({ page }) => {
+  await page.goto('/');
+  const username = `expiredphoto${Date.now()}`;
+  expect(await page.evaluate(async username => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: 'secure password 123' }) })).status, username)).toBe(201);
+  await page.goto('/recipes');
+  await page.getByRole('button', { name: '+ Add a recipe' }).click();
+  await page.route('**/api/auth/session', route => route.fulfill({ status: 401, contentType: 'application/json', body: '{}' }));
+  await page.evaluate(() => window.ProfileManager.refreshSession());
+  await expect(page.getByRole('button', { name: 'Sign in to add recipes' })).toBeVisible();
+  await expect(page.getByLabel('Recipe name')).toHaveCount(0);
 });

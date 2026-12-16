@@ -101,7 +101,15 @@
     renderRecipeForm(recipe = empty()) {
       const panel = document.getElementById('nest-panel');
       panel.innerHTML = `<section class="nest-panel" aria-labelledby="nest-form-title"><button type="button" class="nest-close">Close</button><h2 id="nest-form-title">${recipe.id ? 'Edit recipe' : 'Add a recipe'}</h2><p>Recipes are public by default. Clear the sharing checkbox to keep a recipe private.</p>
-        <details><summary>Read a recipe photo</summary><p>Choose a photo or take one with your camera. Review the result carefully: text recognition can make mistakes.</p><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label><button type="button" id="nest-photo-device">Read on this device (free)</button><p>Your photo stays on this device. The first use downloads the reader; printed text works best.</p><details><summary>Advanced: cloud vision (limited)</summary><p>For difficult or handwritten recipes, send the photo to Cloudflare for reading. Limited to five attempts per UTC day across this site; account-wide AI usage may incur charges on a paid plan.</p><button type="button" id="nest-photo-cloud">Read with cloud vision</button></details><p id="nest-photo-status" role="status"></p><label>Recognised text for review <textarea id="nest-photo-text" rows="6"></textarea></label><button type="button" id="nest-photo-apply">Apply edited text to recipe</button></details>
+        <details class="nest-photo-import"><summary>Read a recipe photo</summary>
+          <p>Choose or take a photo. We’ll read it on this device for free and fill in the recipe below.</p>
+          <div class="nest-photo-pickers"><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label></div>
+          <p class="nest-photo-hint">Your photo stays on this device. Clear printed text works best. The reader downloads the first time.</p>
+          <p id="nest-photo-status" class="nest-photo-status" role="status" aria-live="polite">Choose a JPEG, PNG or WebP image under 10 MB to begin.</p>
+          <button type="button" class="nest-primary" id="nest-photo-device" disabled>Read on this device again (free)</button>
+          <details class="nest-photo-advanced"><summary>Advanced: cloud vision (limited)</summary><p>For difficult or handwritten recipes, send the selected photo to Cloudflare. Limited to five attempts per UTC day across this site; account-wide AI usage may incur charges on a paid plan.</p><button type="button" id="nest-photo-cloud" disabled>Read with cloud vision</button></details>
+          <details id="nest-photo-review" hidden><summary>Review or edit recognised text</summary><p>Edit the text here, then apply it to the recipe below.</p><label>Recognised text <textarea id="nest-photo-text" rows="6"></textarea></label><button type="button" id="nest-photo-apply">Apply edited text to recipe</button></details>
+        </details>
         <details><summary>Import from a recipe website</summary><p>Supports RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, Feeling Foodish, BBC Good Food, Jamie Oliver, and Budget Bytes. Some sites may refuse automated requests.</p><label>Recipe website URL <input id="nest-url" type="url" placeholder="https://..."></label><button type="button" id="nest-url-button">Import from URL</button><p id="nest-url-status" role="status"></p></details>
         <details><summary>Capture a recipe from an open page</summary><p>Use the optional desktop Chrome or Edge extension to copy structured recipe details from a page you can access. Then paste the result into JSON import below and review it before saving.</p><p><a href="https://github.com/CalumIlott/raven-and-llama#capture-a-recipe-from-an-open-page" target="_blank" rel="noopener noreferrer">Extension installation instructions</a></p></details>
         <details><summary>Import recipe JSON or an AI transcription</summary><p>Paste a Recipe JSON-LD object from a website, or ask an AI agent to transcribe a photo into JSON with title, category, ingredients, instructions, servings, time, notes and sourceUrl. Review all fields before saving. Include the original page URL below when available.</p><label>Recipe JSON<textarea id="nest-import" rows="5"></textarea></label><button type="button" id="nest-import-button">Fill form from JSON</button><p id="nest-import-status" role="status"></p></details>
@@ -110,25 +118,46 @@
       const close = () => { panel.innerHTML = ''; };
       panel.querySelector('.nest-close').onclick = close; panel.querySelector('.nest-cancel').onclick = close;
       const photoStatus = panel.querySelector('#nest-photo-status');
-      const selectedPhoto = () => panel.querySelector('#nest-photo-camera').files[0] || panel.querySelector('#nest-photo-file').files[0];
-      for (const input of [panel.querySelector('#nest-photo-file'), panel.querySelector('#nest-photo-camera')]) input.addEventListener('change', () => { const other = input.id === 'nest-photo-file' ? panel.querySelector('#nest-photo-camera') : panel.querySelector('#nest-photo-file'); other.value = ''; });
-      const applyPhotoRecipe = recipe => { for (const key of ['title','ingredients','instructions','servings','time','notes']) form.elements[key].value = recipe[key] || ''; };
-      panel.querySelector('#nest-photo-device').onclick = async event => {
-        const button = event.currentTarget; button.disabled = true; photoStatus.textContent = 'Reading on this device...';
-        try {
-          const result = await window.RecipePhoto.readOnDevice(selectedPhoto(), progress => { if (progress.status === 'recognizing text') photoStatus.textContent = `Reading on this device: ${Math.round(progress.progress * 100)}%`; });
-          panel.querySelector('#nest-photo-text').value = result.text; applyPhotoRecipe(result.recipe);
-          photoStatus.textContent = 'Read on this device. Check the text and every recipe field before saving.';
-        } catch (error) { photoStatus.textContent = error.message || 'Could not read this photo on this device.'; } finally { button.disabled = false; }
+      const photoInputs = [panel.querySelector('#nest-photo-file'), panel.querySelector('#nest-photo-camera')];
+      const deviceButton = panel.querySelector('#nest-photo-device'), cloudButton = panel.querySelector('#nest-photo-cloud');
+      const selectedPhoto = () => photoInputs.find(input => input.files.length)?.files[0];
+      const setPhotoBusy = busy => {
+        for (const input of photoInputs) input.disabled = busy;
+        deviceButton.disabled = busy || !selectedPhoto(); cloudButton.disabled = busy || !selectedPhoto();
       };
-      panel.querySelector('#nest-photo-apply').onclick = () => { applyPhotoRecipe(window.RecipePhoto.parseRecipeText(panel.querySelector('#nest-photo-text').value)); photoStatus.textContent = 'Applied edited text. Review all fields before saving.'; };
-      panel.querySelector('#nest-photo-cloud').onclick = async event => {
-        const button = event.currentTarget; button.disabled = true; photoStatus.textContent = 'Sending the photo to Cloudflare for reading...';
+      const applyPhotoRecipe = draft => { for (const key of ['title','ingredients','instructions','servings','time','notes']) if (draft[key]) form.elements[key].value = draft[key]; };
+      const readOnDevice = async () => {
+        const file = selectedPhoto(); if (!file) return;
+        setPhotoBusy(true); photoStatus.textContent = 'Reading ' + file.name + ' on this device. The first use may take a moment to download the reader…';
         try {
-          const image = await photoForVision(selectedPhoto());
+          const result = await window.RecipePhoto.readOnDevice(file, progress => {
+            if (progress.status === 'recognizing text') photoStatus.textContent = 'Reading ' + file.name + ': ' + Math.round(progress.progress * 100) + '%';
+          });
+          if (!result.text.trim()) throw new Error('No text was found. Try a clearer, well-lit photo.');
+          panel.querySelector('#nest-photo-text').value = result.text;
+          panel.querySelector('#nest-photo-review').hidden = false;
+          applyPhotoRecipe(result.recipe);
+          photoStatus.textContent = 'Reading complete. Check the recipe fields below, then choose Save recipe.';
+        } catch (error) { photoStatus.textContent = error.message || 'Could not read this photo on this device. Try another photo.'; }
+        finally { setPhotoBusy(false); }
+      };
+      for (const input of photoInputs) input.addEventListener('change', () => {
+        if (!input.files.length) return;
+        for (const other of photoInputs) if (other !== input) other.value = '';
+        panel.querySelector('#nest-photo-review').hidden = true;
+        readOnDevice();
+      });
+      deviceButton.onclick = readOnDevice;
+      panel.querySelector('#nest-photo-apply').onclick = () => { applyPhotoRecipe(window.RecipePhoto.parseRecipeText(panel.querySelector('#nest-photo-text').value)); photoStatus.textContent = 'Text applied. Check the recipe fields below, then choose Save recipe.'; };
+      cloudButton.onclick = async () => {
+        const file = selectedPhoto(); if (!file) return;
+        setPhotoBusy(true); photoStatus.textContent = 'Sending ' + file.name + ' to Cloudflare for reading…';
+        try {
+          const image = await photoForVision(file);
           const result = await api('/api/recipes/photo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }) });
-          applyPhotoRecipe(result.recipe); photoStatus.textContent = 'Cloud reading complete. Check every recipe field before saving.';
-        } catch (error) { photoStatus.textContent = error.message || 'Cloud photo reading failed.'; } finally { button.disabled = false; }
+          panel.querySelector('#nest-photo-review').hidden = true;
+          applyPhotoRecipe(result.recipe); photoStatus.textContent = 'Cloud reading complete. Check the recipe fields below, then choose Save recipe.';
+        } catch (error) { photoStatus.textContent = error.message || 'Cloud photo reading failed.'; } finally { setPhotoBusy(false); }
       };
       panel.querySelector('#nest-url-button').onclick = async event => {
         const status = panel.querySelector('#nest-url-status'), button = event.currentTarget;

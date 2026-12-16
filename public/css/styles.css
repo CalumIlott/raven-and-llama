@@ -5318,6 +5318,7 @@ html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecf
 .nest-primary:disabled { opacity: .6; }
 .nest-search, .nest-panel label { display: block; font-weight: 700; margin: 1rem 0; }
 .nest-search input, .nest-panel input:not([type=checkbox]):not([type=file]), .nest-panel textarea { display: block; width: 100%; border: 1px solid #aebfb1; background: white; color: #172c21; border-radius: 9px; padding: .7rem; margin-top: .35rem; font-weight: 400; }
+.nest-panel input[type=file] { max-width: 100%; }
 .nest-panel label span { font-weight: 400; font-size: .85rem; }
 .nest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
 .nest-card { display: block; text-align: left; border: 1px solid #ccdbcf; background: #fffdf8; border-radius: 16px; overflow: hidden; color: #233a30; }
@@ -5332,6 +5333,15 @@ html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecf
 .nest-panel a { color: #235f42; text-decoration: underline; }
 .nest-panel details { background: #eef4e9; padding: 1rem; border-radius: 10px; margin: 1rem 0; }
 .nest-panel summary { cursor: pointer; font-weight: 700; }
+.nest-photo-import > p { margin: .75rem 0; }
+.nest-photo-pickers { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.nest-photo-pickers label { flex: 1 1 220px; min-width: 0; max-width: 100%; margin: .5rem 0; }
+.nest-photo-pickers input { display: block; width: 100%; max-width: 100%; min-width: 0; margin-top: .5rem; font-weight: 400; }
+.nest-photo-hint { font-size: .9rem; }
+.nest-photo-status { padding: .75rem; border-left: 4px solid #397452; background: #fff; color: #233a30; border-radius: 4px; overflow-wrap: anywhere; }
+.nest-photo-import button:disabled { opacity: .55; cursor: not-allowed; }
+.nest-panel .nest-photo-advanced { background: #e2ebdd; }
+.nest-photo-import [hidden] { display: none; }
 .nest-panel details button, .nest-close, .nest-cancel, .nest-delete { border: 1px solid #8ba795; padding: .55rem .9rem; border-radius: 9px; font-weight: 700; }
 .nest-close { float: right; }
 .nest-delete { color: #a32c2c; border-color: #d09e9e; }
