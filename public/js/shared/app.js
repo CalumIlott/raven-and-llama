@@ -270,6 +270,7 @@ class App {
       case 'maths-topic': this.setMathsWorldTopic(target.dataset.topic); break;
       case 'number-builder-start': this.startNumberBuilder(target.dataset.difficulty); break;
       case 'number-builder-pick': this.pickNumberBuilderTile(Number(target.dataset.value)); break;
+      case 'number-builder-remove': this.removeNumberBuilderTile(Number(target.dataset.index)); break;
       case 'number-builder-check': this.submitNumberBuilderAnswer(); break;
       case 'number-builder-retry': this.retryNumberBuilderQuestion(); break;
       case 'number-builder-clear': this.clearNumberBuilderSequence(); break;
