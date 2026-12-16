@@ -73,3 +73,40 @@ test('Number Builder removes one placed tile while retaining the others', () => 
   assert.deepEqual(app.numberBuilderGame.selected, [2, 4]);
   assert.equal(renders, 1);
 });
+
+test('Number Builder does not repeat a number set within a session even with a constant random source', () => {
+  const context = loadNumberBuilder();
+  const originalRandom = context.Math.random;
+  try {
+    context.Math.random = () => 0;
+    for (const difficulty of Object.keys(context.NumberBuilder.levels)) {
+      const questions = toPlain(context.NumberBuilder.generateQuestions(difficulty, 20));
+      const sets = questions.map(question => [...question.correctOrder].sort((a, b) => a - b).join(','));
+      assert.equal(new Set(sets).size, questions.length, difficulty);
+      assert.ok(questions.every(question => new Set(question.options).size === question.correctOrder.length));
+    }
+  } finally {
+    context.Math.random = originalRandom;
+  }
+});
+
+test('Number Builder provides at least 100 distinct medium and hard sets; easy has 33 finite sets', () => {
+  const context = loadNumberBuilder();
+  const originalRandom = context.Math.random;
+  let seed = 123456789;
+  try {
+    context.Math.random = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
+    for (const difficulty of ['easy', 'medium', 'hard']) {
+      const sets = new Set();
+      for (let round = 0; round < 20; round++) {
+        for (const question of context.NumberBuilder.generateQuestions(difficulty, 20)) {
+          sets.add([...question.correctOrder].sort((a, b) => a - b).join(','));
+        }
+      }
+      if (difficulty === 'easy') assert.equal(sets.size, 33);
+      else assert.ok(sets.size >= 100, `${difficulty}: ${sets.size}`);
+    }
+  } finally {
+    context.Math.random = originalRandom;
+  }
+});

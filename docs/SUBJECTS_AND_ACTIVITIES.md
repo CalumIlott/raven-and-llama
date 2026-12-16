@@ -33,6 +33,7 @@ This document catalogues every subject hub, learning activity, question bank siz
     * `green_halving` (Halving numbers up to 24) — foundational fact set.
   - **Brown Belt fractions — compliant**: `genBrownFractions` covers denominators 2–12, proper and improper fractions, mixed numbers, and visual circle, bar, and grid models. Unit tests enforce at least 100 distinct problems and answerable visual rendering.
 * **Maths World Games**:
+  - `world.js`: Number Builder samples distinct number sets within each session. Its easy 0–20 range contains 33 evenly spaced four-number sets; medium and hard each provide at least 100 distinct sets. Reversing a set is not counted as a new set.
   - `fraction-pizza.js`: Interactive order fulfilment slicing pizzas into halves, thirds, quarters, and eighths.
   - `money.js`: Shopkeeper practice calculating change using an interactive cash drawer with separate Australian coin and note slots, drag/tap/keyboard selection, and a live running total.
   - `telling-time.js`: Reading analogue clocks, matching digital times, and setting a clock by dragging or keyboard-adjusting proportional hands.

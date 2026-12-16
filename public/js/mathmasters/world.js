@@ -167,6 +167,11 @@ function generateNumberBuilderQuestion(difficulty, index) {
   const minStart = descending ? level.min + span : level.min;
   const maxStart = descending ? level.max : level.max - span;
   const start = QuestionGenerator.randomInt(minStart, maxStart);
+  return createNumberBuilderQuestion(difficulty, index, start, step, descending);
+}
+
+function createNumberBuilderQuestion(difficulty, index, start, step, descending) {
+  const level = NUMBER_BUILDER_LEVELS[difficulty];
   const direction = descending ? -1 : 1;
   const correctOrder = Array.from({ length: level.length }, (_, position) =>
     start + direction * step * position
@@ -192,9 +197,23 @@ function generateNumberBuilderQuestions(difficulty, count = 5) {
   if (!Number.isSafeInteger(count) || count < 1 || count > 20) {
     throw new RangeError('Number Builder question count must be between 1 and 20.');
   }
-  return Array.from({ length: count }, (_, index) =>
-    generateNumberBuilderQuestion(difficulty, index)
-  );
+  const level = Object.hasOwn(NUMBER_BUILDER_LEVELS, difficulty)
+    ? NUMBER_BUILDER_LEVELS[difficulty]
+    : null;
+  if (!level) throw new TypeError(`Unknown Number Builder difficulty: ${difficulty}`);
+  // Choose distinct sets before assigning a direction, so reversing a set
+  // cannot repeat the same numbers within a short session.
+  const sets = [];
+  for (let step = 1; step <= level.maxStep; step++) {
+    const span = step * (level.length - 1);
+    for (let start = level.min; start <= level.max - span; start++) {
+      sets.push({ start, step, span });
+    }
+  }
+  return QuestionGenerator.shuffle(sets).slice(0, count).map(({ start, step, span }, index) => {
+    const descending = Math.random() >= 0.5;
+    return createNumberBuilderQuestion(difficulty, index, descending ? start + span : start, step, descending);
+  });
 }
 
 window.NumberBuilder = {
