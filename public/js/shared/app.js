@@ -328,6 +328,8 @@ class App {
       case 'times-table-arcade': this.startTimetableArcade(); break;
       case 'endless-timetables': this.startEndlessTimetables(); break;
       case 'times-table-pick': this.ttPick(Number(target.dataset.id), Number(target.dataset.value)); break;
+      case 'times-table-retry': this.ttRetryRound(); break;
+      case 'times-table-next': this.ttAdvanceRound(); break;
       case 'game-answer': window.gameEngine.submitAnswer(decodeURIComponent(target.dataset.answer)); break;
       case 'game-balance-add': window.gameEngine.addBalanceTrainingWeight(Number(target.dataset.value)); break;
       case 'game-balance-remove': window.gameEngine.removeBalanceTrainingWeight(Number(target.dataset.index)); break;
