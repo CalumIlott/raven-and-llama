@@ -15,6 +15,7 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.getByText('Import recipe JSON or an AI transcription').click();
   await page.getByLabel('Recipe JSON').fill(JSON.stringify({ '@type': 'Recipe', name: 'Tomato Pasta', recipeCategory: 'Dinner', recipeIngredient: ['tomato', 'pasta'], recipeInstructions: [{ text: 'Cook together' }], url: 'https://example.com/recipe' }));
   await page.getByRole('button', { name: 'Fill form from JSON' }).click();
+  await page.getByRole('button', { name: 'Apply selected fields' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Tomato Pasta');
   await page.getByLabel('Tags').fill('family, favourite');
   await page.getByLabel('Sources').fill('Family cookbook, page 8 |\nWebsite | https://example.com/inspiration');
@@ -62,9 +63,33 @@ test('URL import fills an editable recipe and retains its source', async ({ page
   await expect(page.getByText(/BBC Good Food, Jamie Oliver, and Budget Bytes/)).toBeVisible();
   await page.getByLabel('Recipe website URL').fill('https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Import from URL' }).click();
+  await expect(page.getByLabel('Apply Original recipe link')).not.toBeChecked();
+  await page.getByLabel('Apply Original recipe link').check();
+  await page.getByRole('button', { name: 'Apply selected fields' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Imported cake');
   await expect(page.getByLabel('Original recipe link')).toHaveValue('https://www.recipetineats.com/cake/#recipe');
   await expect(page.getByLabel('Sources')).toHaveValue(' | https://example.com/earlier\n | https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Save recipe' }).click();
   await expect(page.getByRole('button', { name: /Public.*Imported cake/ })).toBeVisible();
+});
+
+
+test('import preview protects existing recipe fields', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.evaluate(async () => (await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:'preview' + Date.now(), password:'secure password 123'}) })).status)).toBe(201);
+  await page.goto('/recipes');
+  await page.getByRole('button', { name:'+ Add a recipe' }).click();
+  await page.getByLabel('Recipe name').fill('My recipe');
+  await page.getByLabel('Ingredients One per line').fill('Existing ingredient');
+  await page.getByText('Import recipe JSON or an AI transcription').click();
+  await page.getByLabel('Recipe JSON').fill(JSON.stringify({title:'New title', ingredients:'Flour', instructions:'Bake'}));
+  await page.getByRole('button', { name:'Fill form from JSON' }).click();
+  await expect(page.getByLabel('Apply Recipe name')).not.toBeChecked();
+  await expect(page.getByLabel('Apply Ingredients')).not.toBeChecked();
+  await expect(page.getByLabel('Apply Method')).toBeChecked();
+  await page.getByLabel('Apply Ingredients').check();
+  await page.getByRole('button', { name:'Apply selected fields' }).click();
+  await expect(page.getByLabel('Recipe name')).toHaveValue('My recipe');
+  await expect(page.getByLabel('Ingredients One per line')).toHaveValue('Flour');
+  await expect(page.getByLabel('Method One step per line')).toHaveValue('Bake');
 });
