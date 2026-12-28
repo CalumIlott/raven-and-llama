@@ -5347,6 +5347,12 @@ html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecf
 .nest-delete { color: #a32c2c; border-color: #d09e9e; }
 .nest-pre { white-space: pre-wrap; }
 .nest-detail-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: 12px; margin: 1rem 0; }
+.nest-cooking-ingredients { list-style: none; padding: 0; }
+.nest-cooking-ingredients label { font-size: 1.1rem; font-weight: 400; }
+.nest-cooking-step-text { font-size: clamp(1.2rem, 4vw, 1.6rem); line-height: 1.5; margin: .75rem 0; }
+.nest-cooking button:disabled { opacity: .55; }
+#nest-keep-awake, .nest-cooking-back, #nest-step-back { border: 1px solid #8ba795; border-radius: 9px; padding: .7rem 1rem; font-weight: 700; }
+#nest-keep-awake { margin-top: 1rem; }
 .nest-actions, .nest-form-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
 .nest-form-row label { flex: 1 1 180px; }
 #nest-error { color: #a32c2c; }
