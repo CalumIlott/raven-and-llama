@@ -96,3 +96,15 @@ test('line notes must refer to one exact ingredient or method line', async t => 
   assert.equal((await call('/api/recipes/import', 'POST', { url: 'http://127.0.0.1/' }, cookie)).status, 400);
   assert.equal((await call('/api/recipes/import', 'POST', { url: 'https://www.recipetineats.com/' })).status, 401);
 });
+
+
+test('long recipe notes survive saving and are bounded', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'recipe-long-notes-')); const store = new LocalAccountStore(dir);
+  t.after(() => { store.close(); rmSync(dir,{recursive:true,force:true}); });
+  const call = (path, method='GET', body, cookie) => handleAccountRequest(new Request(`http://localhost${path}`, {method, headers:{ ...(cookie ? {cookie} : {}), ...(body ? {'content-type':'application/json'} : {}) }, ...(body ? {body:JSON.stringify(body)} : {})}), store);
+  const auth = await call('/api/auth/register','POST',{username:'notes',password:'secure password 123'}); const cookie = auth.headers.get('set-cookie').split(';')[0];
+  const recipe = {title:'Cake',category:'',ingredients:'Flour',instructions:'Bake',notes:'a'.repeat(15000),servings:'',time:'',sourceUrl:'',photo:'',public:true};
+  assert.equal((await call('/api/recipes','POST',recipe,cookie)).status,201);
+  assert.equal((await (await call('/api/recipes','GET',null,cookie)).json()).recipes[0].notes.length,15000);
+  assert.equal((await call('/api/recipes','POST',{...recipe,notes:'a'.repeat(20001)},cookie)).status,400);
+});
