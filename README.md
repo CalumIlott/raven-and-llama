@@ -147,6 +147,8 @@ In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe 
 }
 ```
 
+For batches, open **Import a batch of recipes** and paste a JSON array of up to 100 recipe objects. Review, edit, and save or skip each recipe individually. The importer preserves the supplied source URL, tags, additional sources, line notes, and public/private setting; entries default to public. A batch is held in the open page, so finish reviewing it before leaving.
+
 The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` and `recipeInstructions` from a source page. URL import fetches supported recipe pages; it does not interpret photos itself. Use an AI agent or copy structured recipe data into the box for other sources. Keep the original page URL in `sourceUrl` or the original recipe link field. Verify any AI transcription before cooking.
 
 Recipe URL import supports HTTPS pages from RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, Feeling Foodish, BBC Good Food, Jamie Oliver, and Budget Bytes. It reads Recipe JSON-LD and retains the supplied URL; redirects are not followed and sites may refuse automated requests. Review imported fields and choose which to apply before saving. `POST /api/recipes/import` requires a signed-in session and a JSON body containing `url`.
