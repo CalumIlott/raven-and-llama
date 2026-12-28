@@ -45,3 +45,18 @@ test('product pairs can be revised, retried, and advanced after a correct answer
   assert.equal(elements['tt-target'].textContent, 'Target Product: 42');
   assert.equal(focused.at(-1), 'tt-card-0');
 });
+
+test('Times Tables page focuses its heading after navigation', () => {
+  let focused = null;
+  const main = { dataset: {}, innerHTML: '', querySelector: selector => ({ focus: () => { focused = selector; } }) };
+  const context = createBrowserContext({
+    App: class App { rememberModule() {} updateHeader() {} },
+    document: { getElementById: id => id === 'app-main' ? main : null },
+    ProfileManager: { getActiveProfile: () => ({}), renderLeaderboard: () => '', loadLeaderboard() {} },
+    brandWordmark: () => 'Raven & Llama'
+  });
+  loadBrowserScripts(context, 'public/js/timetables/timetables.js');
+  new context.App().showTimesTables();
+  assert.equal(focused, 'h1');
+  assert.match(main.innerHTML, /<h1 tabindex="-1"[^>]*>Times Tables Dojo/);
+});
