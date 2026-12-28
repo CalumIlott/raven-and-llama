@@ -44,3 +44,31 @@ test('imports structured recipes from the added supported sites', async () => {
     await assert.rejects(importRecipeUrl(`https://${host}/recipes/dinner`, () => { throw new Error('must not fetch'); }), /not supported/);
   }
 });
+
+
+test('imports RecipeTin Eats recipe-card notes as plain text without unrelated content', async () => {
+  const recipe = { '@type':'Recipe', name:'Pudding', recipeIngredient:['Dates'], recipeInstructions:['Bake'] };
+  const page = `<script type="application/ld+json">${JSON.stringify(recipe)}</script><div class="wprm-recipe-notes-container"><h3>Recipe Notes:</h3><div class="wprm-recipe-notes"><p>Make ahead &amp; freeze.</p><ol><li>Use <strong>fresh</strong> dates.</li><li>Serve warm.<script>not a note</script></li></ol></div></div><p>Unrelated comments</p>`;
+  const result = await importRecipeUrl('https://www.recipetineats.com/example/', async () => new Response(page, { headers:{'content-type':'text/html'} }));
+  assert.match(result.recipe.notes, /Make ahead & freeze/);
+  assert.match(result.recipe.notes, /1\. Use fresh dates/);
+  assert.match(result.recipe.notes, /2\. Serve warm/);
+  assert.doesNotMatch(result.recipe.notes, /not a note|Unrelated|<strong>/);
+});
+
+test('does not guess which notes belong to a page with multiple recipe cards', async () => {
+  const recipe = { '@type':'Recipe', name:'Pudding', recipeIngredient:['Dates'], recipeInstructions:['Bake'] };
+  const page = `<script type="application/ld+json">${JSON.stringify(recipe)}</script><div class="wprm-recipe-notes">First recipe</div><div class="wprm-recipe-notes">Other recipe</div>`;
+  const result = await importRecipeUrl('https://www.recipetineats.com/example/', async () => new Response(page, { headers:{'content-type':'text/html'} }));
+  assert.equal(result.recipe.notes, undefined);
+  assert.match(result.notesWarning, /multiple/i);
+});
+
+
+test('reports when recipe notes exceed the supported size', async () => {
+  const recipe = { '@type':'Recipe', name:'Cake', recipeIngredient:['Flour'], recipeInstructions:['Bake'] };
+  const html = `<script type="application/ld+json">${JSON.stringify(recipe)}</script><div class="wprm-recipe-notes">${'a'.repeat(21000)}</div>`;
+  const result = await importRecipeUrl('https://www.recipetineats.com/cake/', async () => new Response(html, { headers:{'content-type':'text/html'} }));
+  assert.equal(result.recipe.notes.length, 20000);
+  assert.match(result.notesWarning, /shortened/);
+});

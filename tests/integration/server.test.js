@@ -44,6 +44,10 @@ test.before(async () => {
   fs.copyFileSync(path.join(projectRoot, 'server.js'), path.join(temporaryRoot, 'server.js'));
   fs.cpSync(path.join(projectRoot, 'lib'), path.join(temporaryRoot, 'lib'), { recursive: true });
   fs.cpSync(path.join(projectRoot, 'public'), path.join(temporaryRoot, 'public'), { recursive: true });
+  // The isolated server fixture needs the production parser and its runtime dependencies.
+  for (const name of ['htmlparser2', 'domelementtype', 'domhandler', 'domutils', 'dom-serializer', 'entities']) {
+    fs.cpSync(path.join(projectRoot, 'node_modules', name), path.join(temporaryRoot, 'node_modules', name), { recursive: true });
+  }
 
   const port = await findAvailablePort();
   baseUrl = `http://127.0.0.1:${port}`;
