@@ -5320,6 +5320,10 @@ html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecf
 .nest-search input, .nest-panel input:not([type=checkbox]):not([type=file]), .nest-panel textarea { display: block; width: 100%; border: 1px solid #aebfb1; background: white; color: #172c21; border-radius: 9px; padding: .7rem; margin-top: .35rem; font-weight: 400; }
 .nest-panel input[type=file] { max-width: 100%; }
 .nest-panel label span { font-weight: 400; font-size: .85rem; }
+.nest-filters { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; margin-top: 1rem; }
+.nest-filters label { display: block; font-weight: 700; }
+.nest-filters select { display: block; max-width: 100%; border: 1px solid #aebfb1; border-radius: 9px; background: white; color: #172c21; padding: .55rem; margin-top: .35rem; }
+.nest-favourite { border: 1px solid #8ba795; border-radius: 9px; padding: .65rem 1rem; font-weight: 700; }
 .nest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.2rem; }
 .nest-card { display: block; text-align: left; border: 1px solid #ccdbcf; background: #fffdf8; border-radius: 16px; overflow: hidden; color: #233a30; }
 .nest-card:hover { border-color: #428663; box-shadow: 0 6px 20px #193d2c22; }

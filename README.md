@@ -157,6 +157,8 @@ Recipes can have up to 30 tags and 30 labelled sources, each with an optional HT
 
 Recipe form changes are kept as a draft in the current browser tab, scoped to the signed-in account and the recipe. Reopen the form to recover them after a reload or interruption; save or discard the draft to clear it. Photos must be selected again. Closing the tab removes its session storage.
 
+Filter the collection by category or tag. Signed-in users can add visible recipes to their own favourites and filter to favourites; favourites sync with their account. `PUT /api/recipes/:id/favourite` adds a visible recipe and `DELETE` removes it, both scoped to the session. Apply `0005_recipe_favourites.sql` to production and preview D1 databases before deploying this feature.
+
 ### Read a recipe from a photo
 
 In a signed-in account, choose **Add a recipe → Read a recipe photo**. Choose an image or use the camera picker; the free on-device reader starts automatically and shows its progress. The self-hosted English OCR reader downloads on first use and processes the image in the browser without sending it to the server. It is best for clear printed text; check the recognised text and recipe fields before saving. No app-imposed daily limit applies to this option. The browser must support WebAssembly and workers.
