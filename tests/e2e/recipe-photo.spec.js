@@ -45,7 +45,7 @@ test('advanced cloud vision is opt-in and fills an editable draft', async ({ pag
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await page.getByText('Read a recipe photo').click();
   let calls = 0;
-  await page.route('**/api/recipes/photo', async route => { calls++; await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { title: 'Family cake', ingredients: 'Flour', instructions: 'Bake', notes: '', servings: '', time: '' } }) }); });
+  await page.route('**/api/recipes/photo', async route => { calls++; await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { title: 'Family cake', ingredients: 'Flour', instructions: 'Bake', notes: '', servings: '', time: '1 hr 20 min' } }) }); });
   await page.evaluate(() => { window.RecipePhoto.readOnDevice = async () => ({ text: 'Ingredients\nFlour\nMethod\nBake', recipe: { ingredients: 'Flour', instructions: 'Bake' } }); });
   const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 20; c.height = 20; return c.toDataURL('image/png').split(',')[1]; });
   await page.getByLabel('Choose a photo').setInputFiles({ name: 'recipe.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
@@ -56,6 +56,7 @@ test('advanced cloud vision is opt-in and fills an editable draft', async ({ pag
   await page.getByRole('button', { name: 'Read with cloud vision' }).click();
   await page.getByRole('button', { name: 'Apply selected fields' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Family cake');
+  await expect(page.getByLabel('Total time (minutes)', { exact: true })).toHaveValue('80');
   expect(calls).toBe(1);
   await expect(page.getByRole('button', { name: 'Save recipe' })).toBeVisible();
 });
