@@ -157,6 +157,8 @@ Recipes can have up to 30 tags and 30 labelled sources, each with an optional HT
 
 Open a recipe and choose **Start cooking** for checkable ingredients and one method step at a time. **Keep screen awake** is optional and depends on browser support; the screen may sleep again when the page is hidden.
 
+Recipe form changes are kept as a draft in the current browser tab, scoped to the signed-in account and the recipe. Reopen the form to recover them after a reload or interruption; save or discard the draft to clear it. Photos must be selected again. Closing the tab removes its session storage.
+
 ### Read a recipe from a photo
 
 In a signed-in account, choose **Add a recipe → Read a recipe photo**. Choose an image or use the camera picker; the free on-device reader starts automatically and shows its progress. The self-hosted English OCR reader downloads on first use and processes the image in the browser without sending it to the server. It is best for clear printed text; check the recognised text and recipe fields before saving. No app-imposed daily limit applies to this option. The browser must support WebAssembly and workers.
