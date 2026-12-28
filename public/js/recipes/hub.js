@@ -109,7 +109,7 @@
       const panel = document.getElementById('nest-panel');
       panel.innerHTML = `<section class="nest-panel" aria-labelledby="nest-form-title"><button type="button" class="nest-close">Close</button><h2 id="nest-form-title">${recipe.id ? 'Edit recipe' : 'Add a recipe'}</h2><p>Recipes are public by default. Clear the sharing checkbox to keep a recipe private.</p>
         <details class="nest-photo-import"><summary>Read a recipe photo</summary>
-          <p>Choose or take a photo. We’ll read it on this device for free and fill in the recipe below.</p>
+          <p>Choose or take a photo. We’ll read it on this device for free, then let you review the results.</p>
           <div class="nest-photo-pickers"><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label></div>
           <p class="nest-photo-hint">Your photo stays on this device. Clear printed text works best. The reader downloads the first time.</p>
           <p id="nest-photo-status" class="nest-photo-status" role="status" aria-live="polite">Choose a JPEG, PNG or WebP image under 10 MB to begin.</p>
@@ -121,6 +121,7 @@
         <details><summary>Capture a recipe from an open page</summary><p>Use the optional desktop Chrome or Edge extension to copy structured recipe details from a page you can access. Then paste the result into JSON import below and review it before saving.</p><p><a href="https://github.com/CalumIlott/raven-and-llama#capture-a-recipe-from-an-open-page" target="_blank" rel="noopener noreferrer">Extension installation instructions</a></p></details>
         <details><summary>Import recipe JSON or an AI transcription</summary><p>Paste a Recipe JSON-LD object from a website, or ask an AI agent to transcribe a photo into JSON with title, category, ingredients, instructions, servings, time, notes and sourceUrl. Review all fields before saving. Include the original page URL below when available.</p><label>Recipe JSON<textarea id="nest-import" rows="5"></textarea></label><button type="button" id="nest-import-button">Fill form from JSON</button><p id="nest-import-status" role="status"></p></details>
         <details><summary>Import a batch of recipes</summary><p>Paste a JSON array of recipes. Review and save each one individually; nothing is saved automatically.</p><label>Recipe batch JSON <textarea id="nest-batch-json" rows="6" placeholder='[{"title":"Recipe name","ingredients":"...","instructions":"..."}]'></textarea></label><button type="button" id="nest-batch-load">Review batch</button><p id="nest-batch-status" role="status"></p><div id="nest-batch-review"></div></details>
+        <section id="nest-import-preview" hidden aria-labelledby="nest-preview-title"><h3 id="nest-preview-title">Review imported fields</h3><p>Select the fields to apply. Existing fields are left unchecked so you can keep your changes.</p><div id="nest-preview-fields"></div><button type="button" id="nest-preview-apply" class="nest-primary">Apply selected fields</button><button type="button" id="nest-preview-cancel">Discard import</button></section>
         <form id="nest-form"><label>Recipe name <input name="title" required maxlength="120" value="${esc(recipe.title)}"></label><label>Category <input name="category" maxlength="80" value="${esc(recipe.category)}" placeholder="e.g. Dinner, baking"></label><div class="nest-form-row"><label>Servings <input name="servings" maxlength="80" value="${esc(recipe.servings)}"></label><label>Cooking time <input name="time" maxlength="80" value="${esc(recipe.time)}"></label></div><label>Ingredients <span>One per line</span><textarea name="ingredients" required maxlength="12000" rows="6">${esc(recipe.ingredients)}</textarea></label><label>Method <span>One step per line</span><textarea name="instructions" required maxlength="20000" rows="7">${esc(recipe.instructions)}</textarea></label><label>Notes for individual lines <span>One per line: ingredients or instructions | exact recipe line | note</span><textarea name="lineNotes" rows="3">${esc((recipe.lineNotes || []).map(entry => `${entry.section} | ${entry.line} | ${entry.note}`).join('\n'))}</textarea></label><label>Notes <textarea name="notes" maxlength="4000" rows="3">${esc(recipe.notes)}</textarea></label><label>Tags <span>Comma-separated</span><input name="tags" value="${esc((recipe.tags || []).join(','))}"></label><label>Sources <span>One per line: label | URL (URL optional)</span><textarea name="sources" rows="3">${esc((recipe.sources || (recipe.sourceUrl ? [{ label: '', url: recipe.sourceUrl }] : [])).map(source => `${source.label} | ${source.url}`).join('\n'))}</textarea></label><label>Original recipe link <input name="sourceUrl" type="url" maxlength="2048" value="${esc(recipe.sourceUrl)}" placeholder="https://…"></label><label>Photo <input name="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>${recipe.photo ? '<label><input type="checkbox" name="removePhoto"> Remove current photo</label>' : ''}<label><input type="checkbox" name="public" ${recipe.public ? 'checked' : ''}> Share this recipe publicly</label><p id="nest-error" role="alert"></p><div class="nest-actions"><button class="nest-primary" type="submit">Save recipe</button><button class="nest-cancel" type="button">Cancel</button></div></form></section>`;
       const form = panel.querySelector('#nest-form');
       // Drafts stay in this browser tab and are scoped to the signed-in account and recipe.
@@ -143,7 +144,26 @@
         for (const input of photoInputs) input.disabled = busy;
         deviceButton.disabled = busy || !selectedPhoto(); cloudButton.disabled = busy || !selectedPhoto();
       };
-      const applyPhotoRecipe = draft => { for (const key of ['title','ingredients','instructions','servings','time','notes']) if (draft[key]) form.elements[key].value = draft[key]; saveDraft(); };
+      const preview = panel.querySelector('#nest-import-preview'); let pendingImport = null;
+      const fieldLabels = { title: 'Recipe name', category: 'Category', ingredients: 'Ingredients', instructions: 'Method', notes: 'Notes', servings: 'Servings', time: 'Cooking time', sourceUrl: 'Original recipe link' };
+      const showImportPreview = draft => {
+        pendingImport = draft;
+        const entries = Object.entries(fieldLabels).filter(([key]) => typeof draft[key] === 'string' && draft[key].trim());
+        panel.querySelector('#nest-preview-fields').innerHTML = entries.length ? entries.map(([key,label]) => '<label><input type="checkbox" name="previewField" value="' + key + '" ' + (form.elements[key].value.trim() ? '' : 'checked') + '> Apply ' + label + '</label><p class="nest-pre">' + esc(draft[key]) + '</p>' + (form.elements[key].value.trim() ? '<p>Current: ' + esc(form.elements[key].value) + '</p>' : '')).join('') : '<p>No recipe fields were recognised. Try editing the recognised text or enter the recipe manually.</p>';
+        preview.hidden = false; preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      panel.querySelector('#nest-preview-cancel').onclick = () => { pendingImport = null; preview.hidden = true; panel.querySelector('#nest-preview-fields').innerHTML = ''; };
+      panel.querySelector('#nest-preview-apply').onclick = () => {
+        if (!pendingImport) return;
+        const previousSource = form.elements.sourceUrl.value.trim();
+        const replaceSource = panel.querySelector('[name=previewField][value=sourceUrl]')?.checked;
+        if (replaceSource && previousSource && !form.elements.sources.value.split('\n').some(line => line.split('|').pop().trim() === previousSource)) form.elements.sources.value += (form.elements.sources.value.trim() ? '\n' : '') + ' | ' + previousSource;
+        for (const field of panel.querySelectorAll('[name=previewField]:checked')) form.elements[field.value].value = pendingImport[field.value];
+        if (pendingImport.sourceUrl && !form.elements.sources.value.split('\n').some(line => line.split('|').pop().trim() === pendingImport.sourceUrl)) form.elements.sources.value += (form.elements.sources.value.trim() ? '\n' : '') + ' | ' + pendingImport.sourceUrl;
+        form.dispatchEvent(new Event('input', { bubbles: true })); pendingImport = null; preview.hidden = true; panel.querySelector('#nest-preview-fields').innerHTML = '';
+        form.querySelector('[name=title]').focus();
+      };
+      const applyPhotoRecipe = draft => showImportPreview(draft);
       const readOnDevice = async () => {
         const file = selectedPhoto(); if (!file) return;
         setPhotoBusy(true); photoStatus.textContent = 'Reading ' + file.name + ' on this device. The first use may take a moment to download the reader…';
@@ -155,7 +175,7 @@
           panel.querySelector('#nest-photo-text').value = result.text;
           panel.querySelector('#nest-photo-review').hidden = false;
           applyPhotoRecipe(result.recipe);
-          photoStatus.textContent = 'Reading complete. Check the recipe fields below, then choose Save recipe.';
+          photoStatus.textContent = 'Reading complete. Review the imported fields below before applying them.';
         } catch (error) { photoStatus.textContent = error.message || 'Could not read this photo on this device. Try another photo.'; }
         finally { setPhotoBusy(false); }
       };
@@ -166,7 +186,7 @@
         readOnDevice();
       });
       deviceButton.onclick = readOnDevice;
-      panel.querySelector('#nest-photo-apply').onclick = () => { applyPhotoRecipe(window.RecipePhoto.parseRecipeText(panel.querySelector('#nest-photo-text').value)); photoStatus.textContent = 'Text applied. Check the recipe fields below, then choose Save recipe.'; };
+      panel.querySelector('#nest-photo-apply').onclick = () => { applyPhotoRecipe(window.RecipePhoto.parseRecipeText(panel.querySelector('#nest-photo-text').value)); photoStatus.textContent = 'Review the edited text in the imported fields below.'; };
       cloudButton.onclick = async () => {
         const file = selectedPhoto(); if (!file) return;
         setPhotoBusy(true); photoStatus.textContent = 'Sending ' + file.name + ' to Cloudflare for reading…';
@@ -174,7 +194,7 @@
           const image = await photoForVision(file);
           const result = await api('/api/recipes/photo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image }) });
           panel.querySelector('#nest-photo-review').hidden = true;
-          applyPhotoRecipe(result.recipe); photoStatus.textContent = 'Cloud reading complete. Check the recipe fields below, then choose Save recipe.';
+          applyPhotoRecipe(result.recipe); photoStatus.textContent = 'Cloud reading complete. Review the imported fields below before applying them.';
         } catch (error) { photoStatus.textContent = error.message || 'Cloud photo reading failed.'; } finally { setPhotoBusy(false); }
       };
       panel.querySelector('#nest-url-button').onclick = async event => {
@@ -183,12 +203,8 @@
         try {
           const result = await api('/api/recipes/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: panel.querySelector('#nest-url').value }) });
           const imported = importedRecipe(result.recipe); imported.sourceUrl = result.sourceUrl;
-          const previousSource = form.elements.sourceUrl.value.trim();
-          if (previousSource && !form.elements.sources.value.split('\n').some(line => line.split('|').pop().trim() === previousSource)) form.elements.sources.value += `${form.elements.sources.value.trim() ? '\n' : ''} | ${previousSource}`;
-          for (const key of ['title','category','ingredients','instructions','notes','servings','time','sourceUrl']) form.elements[key].value = imported[key];
-          const sourceEntry = ` | ${result.sourceUrl}`;
-          if (!form.elements.sources.value.split('\n').some(line => line.trim() === sourceEntry.trim())) form.elements.sources.value += `${form.elements.sources.value.trim() ? '\n' : ''}${sourceEntry}`;
-          saveDraft(); status.textContent = 'Imported. Review the fields before saving.';
+          showImportPreview(imported);
+          status.textContent = 'Recipe read. Review the imported fields below.';
         } catch (error) { status.textContent = `${error.message} You can use JSON import instead.`; } finally { button.disabled = false; }
       };
       const batchReview = panel.querySelector('#nest-batch-review'), batchStatus = panel.querySelector('#nest-batch-status');
@@ -206,7 +222,7 @@
         };
       };
       panel.querySelector('#nest-batch-load').onclick = () => { try { const raw = JSON.parse(panel.querySelector('#nest-batch-json').value); if (!Array.isArray(raw) || !raw.length || raw.length > 100) throw new Error('Provide a JSON array containing 1 to 100 recipes.'); const parsed = raw.map((item, i) => { try { if (!item || Array.isArray(item) || typeof item !== 'object') throw new Error('Expected a recipe object.'); return { ...importedRecipe(item), public: item.public !== false, tags: Array.isArray(item.tags) ? item.tags : [], sources: Array.isArray(item.sources) ? item.sources : [], lineNotes: Array.isArray(item.lineNotes) ? item.lineNotes : [] }; } catch (error) { throw new Error('Recipe ' + (i + 1) + ': ' + error.message); } }); batch = parsed; batchIndex = 0; showBatch(); } catch (error) { batchStatus.textContent = 'Could not read batch: ' + error.message; } };
-      panel.querySelector('#nest-import-button').onclick = () => { try { const imported = importedRecipe(JSON.parse(panel.querySelector('#nest-import').value)); for (const key of ['title','category','ingredients','instructions','notes','servings','time','sourceUrl']) form.elements[key].value = imported[key]; saveDraft(); panel.querySelector('#nest-import-status').textContent = 'Imported. Review the fields before saving.'; } catch (error) { panel.querySelector('#nest-import-status').textContent = `Could not import: ${error.message}`; } };
+      panel.querySelector('#nest-import-button').onclick = () => { try { const imported = importedRecipe(JSON.parse(panel.querySelector('#nest-import').value)); showImportPreview(imported); panel.querySelector('#nest-import-status').textContent = 'Recipe read. Review the imported fields below.'; } catch (error) { panel.querySelector('#nest-import-status').textContent = `Could not import: ${error.message}`; } };
       form.addEventListener('submit', async event => { event.preventDefault(); const button = form.querySelector('[type="submit"]'); button.disabled = true; try { const data = {}; for (const key of ['title','category','ingredients','instructions','notes','servings','time','sourceUrl']) data[key] = form.elements[key].value; data.tags = form.elements.tags.value.split(',').map(tag => tag.trim()).filter(Boolean); data.sources = form.elements.sources.value.split('\n').map(line => line.trim()).filter(Boolean).map(line => { const separator = line.indexOf('|'); return separator < 0 ? { label: line, url: '' } : { label: line.slice(0, separator).trim(), url: line.slice(separator + 1).trim() }; }); data.lineNotes = form.elements.lineNotes.value.split('\n').map(line => line.trim()).filter(Boolean).map(line => { const first = line.indexOf('|'), second = line.indexOf('|', first + 1); if (first < 0 || second < 0) throw new Error('Use section | exact recipe line | note for each line note.'); return { section: line.slice(0, first).trim().toLowerCase(), line: line.slice(first + 1, second).trim(), note: line.slice(second + 1).trim() }; }); data.public = form.elements.public.checked; data.photo = form.elements.photoFile.files[0] ? await photoData(form.elements.photoFile.files[0]) : (form.elements.removePhoto?.checked ? '' : recipe.photo || ''); await api(recipe.id ? `/api/recipes/${recipe.id}` : '/api/recipes', { method: recipe.id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); try { sessionStorage.removeItem(draftKey); } catch {} await this.showRecipeHub(); } catch (error) { panel.querySelector('#nest-error').textContent = error.message; button.disabled = false; } });
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); form.elements.title.focus();
     }
