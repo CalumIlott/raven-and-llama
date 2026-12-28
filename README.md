@@ -159,6 +159,8 @@ Open a recipe and choose **Start cooking** for checkable ingredients and one met
 
 Recipe form changes are kept as a draft in the current browser tab, scoped to the signed-in account and the recipe. Reopen the form to recover them after a reload or interruption; save or discard the draft to clear it. Photos must be selected again. Closing the tab removes its session storage.
 
+Recipes support separate preparation, cooking, and optional total durations in minutes. If total time is omitted and both prep and cook times are known, their sum is used. The collection can filter by maximum cooking or total time; recipes with an unknown matching duration are excluded while that filter is active. Recognisable older time text is used for total-time filtering, and unrecognised text is preserved. Imports accept Recipe JSON-LD `prepTime`, `cookTime`, and `totalTime` ISO 8601 durations.
+
 ### Read a recipe from a photo
 
 In a signed-in account, choose **Add a recipe → Read a recipe photo**. Choose an image or use the camera picker; the free on-device reader starts automatically and shows its progress. The self-hosted English OCR reader downloads on first use and processes the image in the browser without sending it to the server. It is best for clear printed text; review the recognised fields, choose which to apply, and check the recipe before saving. No app-imposed daily limit applies to this option. The browser must support WebAssembly and workers.
