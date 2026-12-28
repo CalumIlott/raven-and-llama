@@ -132,7 +132,7 @@ Cloudflare deployments must apply migration `0003_recipes.sql` to each D1 databa
 
 ### Adding recipes from a photo or another site
 
-In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe JSON or an AI transcription**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. New recipes are public by default; clear the sharing checkbox to make a recipe private.
+In The Nest Kitchen, sign in, choose **Add a recipe**, and choose **Recipe JSON** from **Import method**. An AI agent can read a photo and return JSON in the format below. Paste it into the import box, select **Fill form from JSON**, review the ingredients and method against the photo, and save. Add a photo using the form if desired. New recipes are public by default; clear the sharing checkbox to make a recipe private.
 
 ```json
 {
@@ -147,7 +147,7 @@ In The Nest Kitchen, sign in, choose **Add a recipe**, and open **Import recipe 
 }
 ```
 
-For batches, open **Import a batch of recipes** and paste a JSON array of up to 100 recipe objects. Review, edit, and save or skip each recipe individually. The importer preserves the supplied source URL, tags, additional sources, line notes, and public/private setting; entries default to public. A batch is held in the open page, so finish reviewing it before leaving.
+For batches, choose **Batch JSON** from **Import method** and paste a JSON array of up to 100 recipe objects. Review, edit, and save or skip each recipe individually. The importer preserves the supplied source URL, tags, additional sources, line notes, and public/private setting; entries default to public. A batch is held in the open page, so finish reviewing it before leaving.
 
 The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` and `recipeInstructions` from a source page. URL import fetches supported recipe pages; it does not interpret photos itself. Use an AI agent or copy structured recipe data into the box for other sources. Keep the original page URL in `sourceUrl` or the original recipe link field. Verify any AI transcription before cooking.
 
@@ -161,7 +161,7 @@ Recipe form changes are kept as a draft in the current browser tab, scoped to th
 
 ### Read a recipe from a photo
 
-In a signed-in account, choose **Add a recipe → Read a recipe photo**. Choose an image or use the camera picker, rotate or crop it if needed, then choose the free on-device reader. The image and recognised text appear together for review. Your browser must be able to decode the image format; HEIC support varies by device. The self-hosted English OCR reader downloads on first use and processes the image in the browser without sending it to the server. It is best for clear printed text; review the recognised fields, choose which to apply, and check the recipe before saving. No app-imposed daily limit applies to this option. The browser must support WebAssembly and workers.
+In a signed-in account, choose **Add a recipe → Import method → Photo or camera**. Choose an image or use the camera picker, rotate or crop it if needed, then choose the free on-device reader. The image and recognised text appear together for review. Your browser must be able to decode the image format; HEIC support varies by device. The self-hosted English OCR reader downloads on first use and processes the image in the browser without sending it to the server. It is best for clear printed text; review the recognised fields, choose which to apply, and check the recipe before saving. No app-imposed daily limit applies to this option. The browser must support WebAssembly and workers.
 
 **Advanced: cloud vision** sends the photo to Cloudflare Workers AI for more difficult or handwritten text. The server admits at most five cloud attempts per UTC day across all accounts on that deployment, including unsuccessful attempts, and limits photo and response sizes. Preview and production have separate databases and limits. Cloudflare's free Workers AI allocation is shared across the account; usage elsewhere or a paid-plan overage can incur charges, so the five-attempt limit is not a billing guarantee. See [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/). Photos are submitted for inference and are not saved by the app; review every resulting field before saving.
 
@@ -174,7 +174,7 @@ The optional `extensions/nest-recipe-capture` extension works in desktop Chrome 
 1. Download and extract the repository from `https://github.com/CalumIlott/raven-and-llama/archive/refs/heads/main.zip`, or use an existing up-to-date checkout. In Chrome open `chrome://extensions`, or in Edge open `edge://extensions`, and enable Developer mode.
 2. Choose **Load unpacked** and select the `extensions/nest-recipe-capture` folder from this repository.
 3. Open a recipe page you can access, open the Nest Kitchen Recipe Capture extension and choose **Copy recipe**.
-4. In The Nest Kitchen sign in, choose **Add a recipe**, open **Import recipe JSON or an AI transcription**, paste the copied JSON, and select **Fill form from JSON**.
+4. In The Nest Kitchen sign in, choose **Add a recipe**, choose **Recipe JSON** from **Import method**, paste the copied JSON, and select **Fill form from JSON**.
 5. Review the ingredients, steps, source, and public/private setting before saving.
 
 The extension requires structured Recipe JSON-LD on the page. If none is present, it reports that it could not find a recipe; use manual entry or an AI transcription instead. It has not been tested against every page or against signed-in versions of Taste and Allrecipes, and site layouts and access policies can change.
