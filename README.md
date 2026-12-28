@@ -155,6 +155,8 @@ Recipe URL import supports HTTPS pages from RecipeTin Eats, Sally's Baking Addic
 
 Recipes can have up to 30 tags and 30 labelled sources, each with an optional HTTP(S) link. For a book, enter its title and page as the source label. Line-specific notes use `ingredients | exact line text | note` or `instructions | exact line text | note`, one per line. The exact line must occur once in that section; when changing or removing it, update the note as well. This prevents a note from silently moving to another line.
 
+Open a recipe and choose **Start cooking** for checkable ingredients and one method step at a time. **Keep screen awake** is optional and depends on browser support; the screen may sleep again when the page is hidden.
+
 ### Read a recipe from a photo
 
 In a signed-in account, choose **Add a recipe → Read a recipe photo**. Choose an image or use the camera picker; the free on-device reader starts automatically and shows its progress. The self-hosted English OCR reader downloads on first use and processes the image in the browser without sending it to the server. It is best for clear printed text; check the recognised text and recipe fields before saving. No app-imposed daily limit applies to this option. The browser must support WebAssembly and workers.
