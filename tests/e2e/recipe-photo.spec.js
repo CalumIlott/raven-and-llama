@@ -28,6 +28,7 @@ test('reads a printed recipe photo on device and offers the advanced cloud optio
   await page.route('**/api/recipes/photo', async route => { cloudCalls++; await route.abort(); });
   await expect(page.locator('#nest-photo-status')).toContainText('Reading complete', { timeout: 90000 });
   await expect(page.getByRole('button', { name: 'Read on this device again (free)' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Apply selected fields' }).click();
   await expect(page.getByRole('textbox', { name: 'Ingredients One per line' })).toHaveValue(/eggs/i);
   await expect(page.getByRole('textbox', { name: 'Method One step per line' })).toHaveValue(/bake/i);
   expect(cloudCalls).toBe(0);
@@ -53,6 +54,7 @@ test('advanced cloud vision is opt-in and fills an editable draft', async ({ pag
   await page.getByText('Advanced: cloud vision (limited)').click();
   await expect(page.getByText(/five attempts per UTC day/)).toBeVisible();
   await page.getByRole('button', { name: 'Read with cloud vision' }).click();
+  await page.getByRole('button', { name: 'Apply selected fields' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Family cake');
   expect(calls).toBe(1);
   await expect(page.getByRole('button', { name: 'Save recipe' })).toBeVisible();
