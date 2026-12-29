@@ -147,7 +147,7 @@ In The Nest Kitchen, sign in, choose **Add a recipe**, and choose **Recipe JSON*
 }
 ```
 
-For batches, choose **Batch JSON** from **Import method** and paste a JSON array of up to 100 recipe objects. Review, edit, and save or skip each recipe individually. The importer preserves the supplied source URL, tags, additional sources, line notes, and public/private setting; entries default to public. A batch is held in the open page, so finish reviewing it before leaving.
+For batches, choose **Batch JSON** from **Import method** and paste a JSON array of up to 100 recipe objects. Review each entry and save selected recipes together, or edit and save or skip them individually. Likely duplicates by exact name or source are flagged and excluded from bulk selection by default; you may choose to save a copy. The importer preserves the supplied source URL, tags, additional sources, line notes, and public/private setting; entries default to public. A batch is held in the open page, so finish reviewing it before leaving.
 
 The import box also accepts a Recipe JSON-LD object, such as `recipeIngredient` and `recipeInstructions` from a source page. URL import fetches supported recipe pages; it does not interpret photos itself. Use an AI agent or copy structured recipe data into the box for other sources. Keep the original page URL in `sourceUrl` or the original recipe link field. Verify any AI transcription before cooking.
 
