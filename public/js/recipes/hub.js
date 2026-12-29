@@ -116,22 +116,29 @@
     renderRecipeForm(recipe = empty()) {
       const panel = document.getElementById('nest-panel');
       panel.innerHTML = `<section class="nest-panel" aria-labelledby="nest-form-title"><button type="button" class="nest-close">Close</button><h2 id="nest-form-title">${recipe.id ? 'Edit recipe' : 'Add a recipe'}</h2><p>Recipes are public by default. Clear the sharing checkbox to keep a recipe private.</p>
-        <details class="nest-photo-import"><summary>Read a recipe photo</summary>
-          <p>Choose or take a photo. We’ll read it on this device for free, then let you review the results.</p>
-          <div class="nest-photo-pickers"><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label></div>
+        <div class="nest-import-picker"><h3>Import a recipe (optional)</h3><p>Choose a source, review the result, then save your recipe.</p><label for="nest-import-method">Import method</label><select id="nest-import-method"><option value="">Enter manually</option><option value="photo">Photo or camera</option><option value="url">Recipe website</option><option value="json">Recipe JSON</option><option value="batch">Batch JSON</option><option value="capture">Browser extension</option></select></div>
+        <details class="nest-photo-import" data-import-method="photo" hidden><summary>Read a recipe photo</summary>
+          <p>Choose or take a photo, adjust it if needed, then read it on this device for free.</p>
+          <div class="nest-photo-pickers"><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/*"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/*" capture="environment"></label></div>
+          <div class="nest-photo-comparison"><div id="nest-photo-prepare" hidden><img id="nest-photo-image" alt="Prepared recipe photo"><div class="nest-actions"><button type="button" id="nest-photo-rotate-left">Rotate left</button><button type="button" id="nest-photo-rotate-right">Rotate right</button></div><details><summary>Crop photo edges</summary><p>Remove a percentage from each edge, then check the preview.</p><div class="nest-photo-crop"><label>Left % <input type="number" id="nest-crop-left" min="0" max="45" step="5" value="0"></label><label>Right % <input type="number" id="nest-crop-right" min="0" max="45" step="5" value="0"></label><label>Top % <input type="number" id="nest-crop-top" min="0" max="45" step="5" value="0"></label><label>Bottom % <input type="number" id="nest-crop-bottom" min="0" max="45" step="5" value="0"></label></div></details></div>
+          <details open id="nest-photo-review" hidden><summary>Review or edit recognised text</summary><p>Edit the text here, then apply it to the recipe below.</p><label>Recognised text <textarea id="nest-photo-text" rows="6"></textarea></label><button type="button" id="nest-photo-apply">Apply edited text to recipe</button></details>
+          </div>
           <p class="nest-photo-hint">Your photo stays on this device. Clear printed text works best. The reader downloads the first time.</p>
-          <p id="nest-photo-status" class="nest-photo-status" role="status" aria-live="polite">Choose a JPEG, PNG or WebP image under 10 MB to begin.</p>
-          <button type="button" class="nest-primary" id="nest-photo-device" disabled>Read on this device again (free)</button>
+          <p id="nest-photo-status" class="nest-photo-status" role="status" aria-live="polite">Choose an image under 25 MB to begin. Your browser must support its format.</p>
+          <button type="button" class="nest-primary" id="nest-photo-device" disabled>Read photo on this device (free)</button>
           <details class="nest-photo-advanced"><summary>Advanced: cloud vision (limited)</summary><p>For difficult or handwritten recipes, send the selected photo to Cloudflare. Limited to five attempts per UTC day across this site; account-wide AI usage may incur charges on a paid plan.</p><button type="button" id="nest-photo-cloud" disabled>Read with cloud vision</button></details>
-          <details id="nest-photo-review" hidden><summary>Review or edit recognised text</summary><p>Edit the text here, then apply it to the recipe below.</p><label>Recognised text <textarea id="nest-photo-text" rows="6"></textarea></label><button type="button" id="nest-photo-apply">Apply edited text to recipe</button></details>
         </details>
-        <details><summary>Import from a recipe website</summary><p>Supports RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, Feeling Foodish, BBC Good Food, Jamie Oliver, and Budget Bytes. Some sites may refuse automated requests.</p><label>Recipe website URL <input id="nest-url" type="url" placeholder="https://..."></label><button type="button" id="nest-url-button">Import from URL</button><p id="nest-url-status" role="status"></p></details>
-        <details><summary>Capture a recipe from an open page</summary><p>Use the optional desktop Chrome or Edge extension to copy structured recipe details from a page you can access. Then paste the result into JSON import below and review it before saving.</p><p><a href="https://github.com/CalumIlott/raven-and-llama#capture-a-recipe-from-an-open-page" target="_blank" rel="noopener noreferrer">Extension installation instructions</a></p></details>
-        <details><summary>Import recipe JSON or an AI transcription</summary><p>Paste a Recipe JSON-LD object from a website, or ask an AI agent to transcribe a photo into JSON with title, category, ingredients, instructions, servings, time, notes and sourceUrl. Review all fields before saving. Include the original page URL below when available.</p><label>Recipe JSON<textarea id="nest-import" rows="5"></textarea></label><button type="button" id="nest-import-button">Fill form from JSON</button><p id="nest-import-status" role="status"></p></details>
-        <details><summary>Import a batch of recipes</summary><p>Paste a JSON array of recipes. Review and save each one individually; nothing is saved automatically.</p><label>Recipe batch JSON <textarea id="nest-batch-json" rows="6" placeholder='[{"title":"Recipe name","ingredients":"...","instructions":"..."}]'></textarea></label><button type="button" id="nest-batch-load">Review batch</button><p id="nest-batch-status" role="status"></p><div id="nest-batch-summary"></div><p id="nest-batch-report" role="status"></p><div id="nest-batch-review"></div></details>
+        <details data-import-method="url" hidden><summary>Import from a recipe website</summary><p>Supports RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, Feeling Foodish, BBC Good Food, Jamie Oliver, and Budget Bytes. Some sites may refuse automated requests.</p><label>Recipe website URL <input id="nest-url" type="url" placeholder="https://..."></label><button type="button" id="nest-url-button">Import from URL</button><p id="nest-url-status" role="status"></p></details>
+        <details data-import-method="capture" hidden><summary>Capture a recipe from an open page</summary><p>Use the optional desktop Chrome or Edge extension to copy structured recipe details from a page you can access. Then paste the result into JSON import below and review it before saving.</p><p><a href="https://github.com/CalumIlott/raven-and-llama#capture-a-recipe-from-an-open-page" target="_blank" rel="noopener noreferrer">Extension installation instructions</a></p></details>
+        <details data-import-method="json" hidden><summary>Import recipe JSON or an AI transcription</summary><p>Paste a Recipe JSON-LD object from a website, or ask an AI agent to transcribe a photo into JSON with title, category, ingredients, instructions, servings, time, notes and sourceUrl. Review all fields before saving. Include the original page URL below when available.</p><label>Recipe JSON<textarea id="nest-import" rows="5"></textarea></label><button type="button" id="nest-import-button">Fill form from JSON</button><p id="nest-import-status" role="status"></p></details>
+        <details data-import-method="batch" hidden><summary>Import a batch of recipes</summary><p>Paste a JSON array of recipes. Review and save each one individually; nothing is saved automatically.</p><label>Recipe batch JSON <textarea id="nest-batch-json" rows="6" placeholder='[{"title":"Recipe name","ingredients":"...","instructions":"..."}]'></textarea></label><button type="button" id="nest-batch-load">Review batch</button><p id="nest-batch-status" role="status"></p><div id="nest-batch-summary"></div><p id="nest-batch-report" role="status"></p><div id="nest-batch-review"></div></details>
         <section id="nest-import-preview" hidden aria-labelledby="nest-preview-title"><h3 id="nest-preview-title">Review imported fields</h3><p>Select the fields to apply. Existing fields are left unchecked so you can keep your changes.</p><div id="nest-preview-fields"></div><button type="button" id="nest-preview-apply" class="nest-primary">Apply selected fields</button><button type="button" id="nest-preview-cancel">Discard import</button></section>
         <form id="nest-form"><label>Recipe name <input name="title" required maxlength="120" value="${esc(recipe.title)}"></label><label>Category <input name="category" maxlength="80" value="${esc(recipe.category)}" placeholder="e.g. Dinner, baking"></label><div class="nest-form-row"><label>Servings <input name="servings" maxlength="80" value="${esc(recipe.servings)}"></label><label>Cooking time <input name="time" maxlength="80" value="${esc(recipe.time)}"></label></div><label>Ingredients <span>One per line</span><textarea name="ingredients" required maxlength="12000" rows="6">${esc(recipe.ingredients)}</textarea></label><label>Method <span>One step per line</span><textarea name="instructions" required maxlength="20000" rows="7">${esc(recipe.instructions)}</textarea></label><label>Notes for individual lines <span>One per line: ingredients or instructions | exact recipe line | note</span><textarea name="lineNotes" rows="3">${esc((recipe.lineNotes || []).map(entry => `${entry.section} | ${entry.line} | ${entry.note}`).join('\n'))}</textarea></label><label>Notes <textarea name="notes" maxlength="20000" rows="3">${esc(recipe.notes)}</textarea></label><label>Tags <span>Comma-separated</span><input name="tags" value="${esc((recipe.tags || []).join(','))}"></label><label>Sources <span>One per line: label | URL (URL optional)</span><textarea name="sources" rows="3">${esc((recipe.sources || (recipe.sourceUrl ? [{ label: '', url: recipe.sourceUrl }] : [])).map(source => `${source.label} | ${source.url}`).join('\n'))}</textarea></label><label>Original recipe link <input name="sourceUrl" type="url" maxlength="2048" value="${esc(recipe.sourceUrl)}" placeholder="https://…"></label><label>Photo <input name="photoFile" type="file" accept="image/jpeg,image/png,image/webp"></label>${recipe.photo ? '<label><input type="checkbox" name="removePhoto"> Remove current photo</label>' : ''}<label><input type="checkbox" name="public" ${recipe.public ? 'checked' : ''}> Share this recipe publicly</label><p id="nest-error" role="alert"></p><div class="nest-actions"><button class="nest-primary" type="submit">Save recipe</button><button class="nest-cancel" type="button">Cancel</button></div></form></section>`;
       const form = panel.querySelector('#nest-form');
+      const importMethod = panel.querySelector('#nest-import-method');
+      importMethod.addEventListener('change', () => {
+        for (const section of panel.querySelectorAll('[data-import-method]')) { const active = section.dataset.importMethod === importMethod.value; section.hidden = !active; if (active) section.open = true; }
+      });
       // Drafts stay in this browser tab and are scoped to the signed-in account and recipe.
       const draftKey = 'nest-recipe-draft:' + ProfileManager.account.id + ':' + (recipe.id || 'new');
       const draftNames = ['title','category','ingredients','instructions','lineNotes','notes','tags','sources','sourceUrl','public','removePhoto'];
@@ -148,9 +155,28 @@
       const photoInputs = [panel.querySelector('#nest-photo-file'), panel.querySelector('#nest-photo-camera')];
       const deviceButton = panel.querySelector('#nest-photo-device'), cloudButton = panel.querySelector('#nest-photo-cloud');
       const selectedPhoto = () => photoInputs.find(input => input.files.length)?.files[0];
+      let preparedPhoto = null, photoUrl = '', rotation = 0;
+      const prepareSection = panel.querySelector('#nest-photo-prepare'), photoImage = panel.querySelector('#nest-photo-image');
+      const cropInputs = ['left','right','top','bottom'].map(side => panel.querySelector('#nest-crop-' + side));
+      const prepareSelected = async () => {
+        const file = selectedPhoto(); if (!file) return; preparedPhoto = null; setPhotoBusy(true); photoStatus.textContent = 'Preparing photo…';
+        try {
+          const crop = Object.fromEntries(cropInputs.map(input => [input.id.slice(10), input.value]));
+          preparedPhoto = await window.RecipePhoto.prepareImage(file, rotation, crop);
+          if (!photoImage.isConnected) return;
+          if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(preparedPhoto); photoImage.src = photoUrl;
+          panel.querySelector('#nest-photo-review').hidden = true; panel.querySelector('#nest-preview-cancel').click();
+          prepareSection.hidden = false; photoStatus.textContent = 'Photo ready. Adjust it if needed, then choose Read photo on this device.';
+        } catch (error) { photoStatus.textContent = error.message || 'Could not prepare this photo.'; }
+        finally { setPhotoBusy(false); }
+      };
+      panel.querySelector('#nest-photo-rotate-left').onclick = () => { rotation--; prepareSelected(); };
+      panel.querySelector('#nest-photo-rotate-right').onclick = () => { rotation++; prepareSelected(); };
+      for (const input of cropInputs) input.addEventListener('change', prepareSelected);
+      const photoObserver = new MutationObserver(() => { if (!photoImage.isConnected) { photoObserver.disconnect(); if (photoUrl) URL.revokeObjectURL(photoUrl); } }); photoObserver.observe(document.body, { childList: true, subtree: true });
       const setPhotoBusy = busy => {
-        for (const input of photoInputs) input.disabled = busy;
-        deviceButton.disabled = busy || !selectedPhoto(); cloudButton.disabled = busy || !selectedPhoto();
+        for (const input of [...photoInputs, ...cropInputs, panel.querySelector('#nest-photo-rotate-left'), panel.querySelector('#nest-photo-rotate-right')]) input.disabled = busy;
+        deviceButton.disabled = busy || !preparedPhoto; cloudButton.disabled = busy || !preparedPhoto;
       };
       const preview = panel.querySelector('#nest-import-preview'); let pendingImport = null;
       const fieldLabels = { title: 'Recipe name', category: 'Category', ingredients: 'Ingredients', instructions: 'Method', notes: 'Notes', servings: 'Servings', time: 'Cooking time', sourceUrl: 'Original recipe link' };
@@ -173,7 +199,7 @@
       };
       const applyPhotoRecipe = draft => showImportPreview(draft);
       const readOnDevice = async () => {
-        const file = selectedPhoto(); if (!file) return;
+        const file = preparedPhoto; if (!file) return;
         setPhotoBusy(true); photoStatus.textContent = 'Reading ' + file.name + ' on this device. The first use may take a moment to download the reader…';
         try {
           const result = await window.RecipePhoto.readOnDevice(file, progress => {
@@ -191,12 +217,13 @@
         if (!input.files.length) return;
         for (const other of photoInputs) if (other !== input) other.value = '';
         panel.querySelector('#nest-photo-review').hidden = true;
-        readOnDevice();
+        if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = ''; photoImage.removeAttribute('src'); prepareSection.hidden = true;
+        rotation = 0; cropInputs.forEach(input => { input.value = '0'; }); prepareSelected();
       });
       deviceButton.onclick = readOnDevice;
       panel.querySelector('#nest-photo-apply').onclick = () => { applyPhotoRecipe(window.RecipePhoto.parseRecipeText(panel.querySelector('#nest-photo-text').value)); photoStatus.textContent = 'Review the edited text in the imported fields below.'; };
       cloudButton.onclick = async () => {
-        const file = selectedPhoto(); if (!file) return;
+        const file = preparedPhoto; if (!file) return;
         setPhotoBusy(true); photoStatus.textContent = 'Sending ' + file.name + ' to Cloudflare for reading…';
         try {
           const image = await photoForVision(file);

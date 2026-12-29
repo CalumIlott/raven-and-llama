@@ -5,7 +5,7 @@ test('reviews and saves batch recipes individually with sources and privacy', as
   expect(await page.evaluate(async () => (await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username: 'batch' + Date.now(), password:'secure password 123'}) })).status)).toBe(201);
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
-  await page.getByText('Import a batch of recipes').click();
+  await page.getByLabel('Import method').selectOption('batch');
   await page.getByLabel('Recipe batch JSON').fill(JSON.stringify([
     { title:'Cake', ingredients:'Flour', instructions:'Bake', sourceUrl:'https://example.com/cake', tags:['family'], public:false },
     { '@type':'Recipe', name:'Soup', recipeIngredient:['Tomato'], recipeInstructions:['Cook'], url:'https://example.com/soup' }
@@ -32,7 +32,7 @@ test('bulk saves selected entries and leaves duplicates unchecked', async ({ pag
   await page.goto('/');
   expect(await page.evaluate(async () => { const auth=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'bulk'+Date.now(),password:'secure password 123'})}); if(!auth.ok)return auth.status; return (await fetch('/api/recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'Cake',category:'',ingredients:'Flour',instructions:'Bake',notes:'',servings:'',time:'',sourceUrl:'https://example.com/cake',photo:'',public:true})})).status; })).toBe(201);
   await page.goto('/recipes'); await page.getByRole('button',{name:'+ Add a recipe'}).click();
-  await page.getByText('Import a batch of recipes').click();
+  await page.getByLabel('Import method').selectOption('batch');
   await page.getByLabel('Recipe batch JSON').fill(JSON.stringify([{title:'Cake',ingredients:'Flour',instructions:'Bake'},{title:'Soup',ingredients:'Tomato',instructions:'Cook'},{title:'Soup',ingredients:'Onion',instructions:'Cook'}]));
   await page.getByRole('button',{name:'Review batch'}).click();
   const boxes=page.locator('.nest-batch-select'); await expect(boxes).toHaveCount(3);
@@ -47,7 +47,7 @@ test('bulk saves selected entries and leaves duplicates unchecked', async ({ pag
 test('bulk save reports failures without repeating successful imports', async ({ page }) => {
   await page.goto('/');
   expect(await page.evaluate(async () => (await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'retry'+Date.now(),password:'secure password 123'})})).status)).toBe(201);
-  await page.goto('/recipes'); await page.getByRole('button',{name:'+ Add a recipe'}).click(); await page.getByText('Import a batch of recipes').click();
+  await page.goto('/recipes'); await page.getByRole('button',{name:'+ Add a recipe'}).click(); await page.getByLabel('Import method').selectOption('batch');
   await page.getByLabel('Recipe batch JSON').fill(JSON.stringify([{title:'Good',ingredients:'Water',instructions:'Boil'},{title:'Bad',ingredients:'',instructions:'Bake'}]));
   await page.getByRole('button',{name:'Review batch'}).click();
   await page.getByRole('button',{name:'Save selected recipes'}).click();
