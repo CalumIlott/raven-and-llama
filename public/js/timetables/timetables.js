@@ -35,7 +35,7 @@ Object.assign(App.prototype, {
 
         <section class="module-intro module-intro--timetables">
           <div class="module-intro__copy">
-            <h1 class="font-ninja font-bold">Times Tables Dojo</h1>
+            <h1 tabindex="-1" class="font-ninja font-bold">Times Tables Dojo</h1>
           <p class="text-slate-300 text-sm max-w-xl">
             Choose any individual times table from 2× to 12×, challenge yourself with a mixed sprint, or complete the 33-question mastery test!
           </p>
@@ -89,6 +89,7 @@ Object.assign(App.prototype, {
       </div>
     `;
     ProfileManager.loadLeaderboard('times_tables');
+    main.querySelector?.('h1')?.focus();
   },
 
   startTimesTableQuiz(allTables, table = null) {
