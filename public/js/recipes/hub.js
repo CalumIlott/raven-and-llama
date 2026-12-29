@@ -117,13 +117,15 @@
       const panel = document.getElementById('nest-panel');
       panel.innerHTML = `<section class="nest-panel" aria-labelledby="nest-form-title"><button type="button" class="nest-close">Close</button><h2 id="nest-form-title">${recipe.id ? 'Edit recipe' : 'Add a recipe'}</h2><p>Recipes are public by default. Clear the sharing checkbox to keep a recipe private.</p>
         <details class="nest-photo-import"><summary>Read a recipe photo</summary>
-          <p>Choose or take a photo. We’ll read it on this device for free, then let you review the results.</p>
-          <div class="nest-photo-pickers"><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label></div>
+          <p>Choose or take a photo, adjust it if needed, then read it on this device for free.</p>
+          <div class="nest-photo-pickers"><label>Choose a photo <input id="nest-photo-file" type="file" accept="image/*"></label><label>Or take a photo <input id="nest-photo-camera" type="file" accept="image/*" capture="environment"></label></div>
+          <div class="nest-photo-comparison"><div id="nest-photo-prepare" hidden><img id="nest-photo-image" alt="Prepared recipe photo"><div class="nest-actions"><button type="button" id="nest-photo-rotate-left">Rotate left</button><button type="button" id="nest-photo-rotate-right">Rotate right</button></div><details><summary>Crop photo edges</summary><p>Remove a percentage from each edge, then check the preview.</p><div class="nest-photo-crop"><label>Left % <input type="number" id="nest-crop-left" min="0" max="45" step="5" value="0"></label><label>Right % <input type="number" id="nest-crop-right" min="0" max="45" step="5" value="0"></label><label>Top % <input type="number" id="nest-crop-top" min="0" max="45" step="5" value="0"></label><label>Bottom % <input type="number" id="nest-crop-bottom" min="0" max="45" step="5" value="0"></label></div></details></div>
+          <details open id="nest-photo-review" hidden><summary>Review or edit recognised text</summary><p>Edit the text here, then apply it to the recipe below.</p><label>Recognised text <textarea id="nest-photo-text" rows="6"></textarea></label><button type="button" id="nest-photo-apply">Apply edited text to recipe</button></details>
+          </div>
           <p class="nest-photo-hint">Your photo stays on this device. Clear printed text works best. The reader downloads the first time.</p>
-          <p id="nest-photo-status" class="nest-photo-status" role="status" aria-live="polite">Choose a JPEG, PNG or WebP image under 10 MB to begin.</p>
-          <button type="button" class="nest-primary" id="nest-photo-device" disabled>Read on this device again (free)</button>
+          <p id="nest-photo-status" class="nest-photo-status" role="status" aria-live="polite">Choose an image under 25 MB to begin. Your browser must support its format.</p>
+          <button type="button" class="nest-primary" id="nest-photo-device" disabled>Read photo on this device (free)</button>
           <details class="nest-photo-advanced"><summary>Advanced: cloud vision (limited)</summary><p>For difficult or handwritten recipes, send the selected photo to Cloudflare. Limited to five attempts per UTC day across this site; account-wide AI usage may incur charges on a paid plan.</p><button type="button" id="nest-photo-cloud" disabled>Read with cloud vision</button></details>
-          <details id="nest-photo-review" hidden><summary>Review or edit recognised text</summary><p>Edit the text here, then apply it to the recipe below.</p><label>Recognised text <textarea id="nest-photo-text" rows="6"></textarea></label><button type="button" id="nest-photo-apply">Apply edited text to recipe</button></details>
         </details>
         <details><summary>Import from a recipe website</summary><p>Supports RecipeTin Eats, Sally's Baking Addiction, Life Love and Sugar, Feeling Foodish, BBC Good Food, Jamie Oliver, and Budget Bytes. Some sites may refuse automated requests.</p><label>Recipe website URL <input id="nest-url" type="url" placeholder="https://..."></label><button type="button" id="nest-url-button">Import from URL</button><p id="nest-url-status" role="status"></p></details>
         <details><summary>Capture a recipe from an open page</summary><p>Use the optional desktop Chrome or Edge extension to copy structured recipe details from a page you can access. Then paste the result into JSON import below and review it before saving.</p><p><a href="https://github.com/CalumIlott/raven-and-llama#capture-a-recipe-from-an-open-page" target="_blank" rel="noopener noreferrer">Extension installation instructions</a></p></details>
@@ -148,9 +150,28 @@
       const photoInputs = [panel.querySelector('#nest-photo-file'), panel.querySelector('#nest-photo-camera')];
       const deviceButton = panel.querySelector('#nest-photo-device'), cloudButton = panel.querySelector('#nest-photo-cloud');
       const selectedPhoto = () => photoInputs.find(input => input.files.length)?.files[0];
+      let preparedPhoto = null, photoUrl = '', rotation = 0;
+      const prepareSection = panel.querySelector('#nest-photo-prepare'), photoImage = panel.querySelector('#nest-photo-image');
+      const cropInputs = ['left','right','top','bottom'].map(side => panel.querySelector('#nest-crop-' + side));
+      const prepareSelected = async () => {
+        const file = selectedPhoto(); if (!file) return; preparedPhoto = null; setPhotoBusy(true); photoStatus.textContent = 'Preparing photo…';
+        try {
+          const crop = Object.fromEntries(cropInputs.map(input => [input.id.slice(10), input.value]));
+          preparedPhoto = await window.RecipePhoto.prepareImage(file, rotation, crop);
+          if (!photoImage.isConnected) return;
+          if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = URL.createObjectURL(preparedPhoto); photoImage.src = photoUrl;
+          panel.querySelector('#nest-photo-review').hidden = true; panel.querySelector('#nest-preview-cancel').click();
+          prepareSection.hidden = false; photoStatus.textContent = 'Photo ready. Adjust it if needed, then choose Read photo on this device.';
+        } catch (error) { photoStatus.textContent = error.message || 'Could not prepare this photo.'; }
+        finally { setPhotoBusy(false); }
+      };
+      panel.querySelector('#nest-photo-rotate-left').onclick = () => { rotation--; prepareSelected(); };
+      panel.querySelector('#nest-photo-rotate-right').onclick = () => { rotation++; prepareSelected(); };
+      for (const input of cropInputs) input.addEventListener('change', prepareSelected);
+      const photoObserver = new MutationObserver(() => { if (!photoImage.isConnected) { photoObserver.disconnect(); if (photoUrl) URL.revokeObjectURL(photoUrl); } }); photoObserver.observe(document.body, { childList: true, subtree: true });
       const setPhotoBusy = busy => {
-        for (const input of photoInputs) input.disabled = busy;
-        deviceButton.disabled = busy || !selectedPhoto(); cloudButton.disabled = busy || !selectedPhoto();
+        for (const input of [...photoInputs, ...cropInputs, panel.querySelector('#nest-photo-rotate-left'), panel.querySelector('#nest-photo-rotate-right')]) input.disabled = busy;
+        deviceButton.disabled = busy || !preparedPhoto; cloudButton.disabled = busy || !preparedPhoto;
       };
       const preview = panel.querySelector('#nest-import-preview'); let pendingImport = null;
       const fieldLabels = { title: 'Recipe name', category: 'Category', ingredients: 'Ingredients', instructions: 'Method', notes: 'Notes', servings: 'Servings', time: 'Cooking time', sourceUrl: 'Original recipe link' };
@@ -173,7 +194,7 @@
       };
       const applyPhotoRecipe = draft => showImportPreview(draft);
       const readOnDevice = async () => {
-        const file = selectedPhoto(); if (!file) return;
+        const file = preparedPhoto; if (!file) return;
         setPhotoBusy(true); photoStatus.textContent = 'Reading ' + file.name + ' on this device. The first use may take a moment to download the reader…';
         try {
           const result = await window.RecipePhoto.readOnDevice(file, progress => {
@@ -191,12 +212,13 @@
         if (!input.files.length) return;
         for (const other of photoInputs) if (other !== input) other.value = '';
         panel.querySelector('#nest-photo-review').hidden = true;
-        readOnDevice();
+        if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = ''; photoImage.removeAttribute('src'); prepareSection.hidden = true;
+        rotation = 0; cropInputs.forEach(input => { input.value = '0'; }); prepareSelected();
       });
       deviceButton.onclick = readOnDevice;
       panel.querySelector('#nest-photo-apply').onclick = () => { applyPhotoRecipe(window.RecipePhoto.parseRecipeText(panel.querySelector('#nest-photo-text').value)); photoStatus.textContent = 'Review the edited text in the imported fields below.'; };
       cloudButton.onclick = async () => {
-        const file = selectedPhoto(); if (!file) return;
+        const file = preparedPhoto; if (!file) return;
         setPhotoBusy(true); photoStatus.textContent = 'Sending ' + file.name + ' to Cloudflare for reading…';
         try {
           const image = await photoForVision(file);
