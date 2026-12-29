@@ -159,6 +159,8 @@ Open a recipe and choose **Start cooking** for checkable ingredients and one met
 
 Recipe form changes are kept as a draft in the current browser tab, scoped to the signed-in account and the recipe. Reopen the form to recover them after a reload or interruption; save or discard the draft to clear it. Photos must be selected again. Closing the tab removes its session storage.
 
+Filter the collection by category or tag. Signed-in users can add visible recipes to their own favourites and filter to favourites; favourites sync with their account. `PUT /api/recipes/:id/favourite` adds a visible recipe and `DELETE` removes it, both scoped to the session. Apply `0005_recipe_favourites.sql` to production and preview D1 databases before deploying this feature.
+
 Recipes support separate preparation, cooking, and optional total durations in minutes. If total time is omitted and both prep and cook times are known, their sum is used. The collection can filter by maximum cooking or total time; recipes with an unknown matching duration are excluded while that filter is active. Recognisable older time text is used for total-time filtering, and unrecognised text is preserved. Imports accept Recipe JSON-LD `prepTime`, `cookTime`, and `totalTime` ISO 8601 durations.
 
 ### Read a recipe from a photo

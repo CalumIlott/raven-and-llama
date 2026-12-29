@@ -17,7 +17,7 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.getByRole('button', { name: 'Fill form from JSON' }).click();
   await page.getByRole('button', { name: 'Apply selected fields' }).click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Tomato Pasta');
-  await page.getByLabel('Tags').fill('family, favourite');
+  await page.getByRole('textbox', { name: 'Tags Comma-separated' }).fill('family, favourite');
   await page.getByLabel('Sources').fill('Family cookbook, page 8 |\nWebsite | https://example.com/inspiration');
   await page.getByLabel('Notes for individual lines').fill('ingredients | tomato | Use ripe tomatoes');
   await page.getByLabel('Photo', { exact: true }).setInputFiles('public/assets/raven-llama-home-logo.png');

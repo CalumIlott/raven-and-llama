@@ -98,6 +98,46 @@ test('line notes must refer to one exact ingredient or method line', async t => 
 });
 
 
+test('favourites are scoped to an account and cannot expose private recipes', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'recipe-favourites-'));
+  const store = new LocalAccountStore(dir);
+  t.after(() => { store.close(); rmSync(dir, { recursive:true, force:true }); });
+  const call = (path, method='GET', body, cookie) => handleAccountRequest(new Request(`http://localhost${path}`, { method, headers:{ ...(cookie ? { cookie } : {}), ...(body ? { 'content-type':'application/json' } : {}) }, ...(body ? { body:JSON.stringify(body) } : {}) }), store);
+  const signup = async username => (await call('/api/auth/register','POST',{username,password:'secure password 123'})).headers.get('set-cookie').split(';')[0];
+  const alice = await signup('alice'), bob = await signup('bob');
+  const recipe = {title:'Soup',category:'Dinner',ingredients:'Tomato',instructions:'Cook',notes:'',servings:'',time:'',sourceUrl:'',photo:'',public:true};
+  const id = (await (await call('/api/recipes','POST',recipe,alice)).json()).recipe.id;
+  const endpoint = `/api/recipes/${id}/favourite`;
+  assert.equal((await call(endpoint,'PUT')).status,401);
+  assert.equal((await call(endpoint,'PUT',null,bob)).status,200);
+  assert.equal((await call(endpoint,'PUT',null,bob)).status,200);
+  assert.equal((await (await call('/api/recipes','GET',null,bob)).json()).recipes[0].favourite,true);
+  assert.equal((await (await call('/api/recipes','GET',null,alice)).json()).recipes[0].favourite,false);
+  assert.equal((await call(`/api/recipes/${id}`,'PUT',{...recipe,public:false},alice)).status,200);
+  assert.equal((await call(endpoint,'PUT',null,bob)).status,404);
+  assert.equal((await (await call('/api/recipes','GET',null,bob)).json()).recipes.length,0);
+  assert.equal((await call(endpoint,'DELETE',null,bob)).status,200);
+  assert.equal((await call(`/api/recipes/${id}`,'DELETE',null,alice)).status,200);
+});
+
+
+test('D1 favourites use account-scoped queries and respect visibility', async t => {
+  const { D1AccountStore } = await import('../../lib/d1-account-store.mjs');
+  const dir = mkdtempSync(join(tmpdir(),'recipe-favourites-d1-')); const local = new LocalAccountStore(dir);
+  t.after(() => { local.close(); rmSync(dir, { recursive:true, force:true }); });
+  for (const id of ['alice','bob']) local.database.prepare('INSERT INTO accounts (id,username,password_hash,created_at) VALUES (?,?,?,?)').run(id,id,'hash','today');
+  local.database.prepare('INSERT INTO recipes (id,account_id,recipe_json,public,updated_at) VALUES (?,?,?,?,?)').run('recipe','alice','{}',1,'today');
+  const adapter = { prepare: sql => ({ bind: (...values) => ({ first: async () => local.database.prepare(sql).get(...values) || null, all: async () => ({ results:local.database.prepare(sql).all(...values) }), run: async () => ({ meta:{ changes:Number(local.database.prepare(sql).run(...values).changes) } }) }) }) };
+  const store = new D1AccountStore(adapter);
+  assert.equal(await store.setRecipeFavourite('recipe','bob'),true);
+  assert.equal((await store.listRecipes('bob'))[0].favourite,1);
+  assert.equal((await store.listRecipes('alice'))[0].favourite,0);
+  local.database.prepare('UPDATE recipes SET public = 0 WHERE id = ?').run('recipe');
+  assert.equal(await store.setRecipeFavourite('recipe','bob'),false);
+  assert.equal((await store.listRecipes('bob')).length,0);
+  await store.removeRecipeFavourite('recipe','bob');
+});
+
 test('recipe times persist as bounded optional minutes with legacy compatibility', async t => {
   const dir=mkdtempSync(join(tmpdir(),'recipe-times-')); const store=new LocalAccountStore(dir);
   t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
