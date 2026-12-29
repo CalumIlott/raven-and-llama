@@ -138,6 +138,21 @@ test('D1 favourites use account-scoped queries and respect visibility', async t 
   await store.removeRecipeFavourite('recipe','bob');
 });
 
+test('recipe times persist as bounded optional minutes with legacy compatibility', async t => {
+  const dir=mkdtempSync(join(tmpdir(),'recipe-times-')); const store=new LocalAccountStore(dir);
+  t.after(()=>{store.close();rmSync(dir,{recursive:true,force:true});});
+  const call=(path,method='GET',body,cookie)=>handleAccountRequest(new Request(`http://localhost${path}`,{method,headers:{...(cookie?{cookie}:{}),...(body?{'content-type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})}),store);
+  const auth=await call('/api/auth/register','POST',{username:'times',password:'secure password 123'}); const cookie=auth.headers.get('set-cookie').split(';')[0];
+  const recipe={title:'Cake',category:'',ingredients:'Flour',instructions:'Bake',notes:'',servings:'',time:'50 min',sourceUrl:'',photo:'',public:true,prepMinutes:15,cookMinutes:35,totalMinutes:50};
+  assert.equal((await call('/api/recipes','POST',recipe,cookie)).status,201);
+  const saved=(await (await call('/api/recipes','GET',null,cookie)).json()).recipes[0];
+  assert.equal(saved.prepMinutes,15); assert.equal(saved.cookMinutes,35); assert.equal(saved.totalMinutes,50);
+  assert.equal((await call('/api/recipes','POST',{...recipe,cookMinutes:-1},cookie)).status,400);
+  assert.equal((await call('/api/recipes','POST',{...recipe,cookMinutes:1.5},cookie)).status,400);
+  const legacy={...recipe}; delete legacy.prepMinutes; delete legacy.cookMinutes; delete legacy.totalMinutes;
+  assert.equal((await call('/api/recipes','POST',legacy,cookie)).status,201);
+});
+
 test('long recipe notes survive saving and are bounded', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'recipe-long-notes-')); const store = new LocalAccountStore(dir);
   t.after(() => { store.close(); rmSync(dir,{recursive:true,force:true}); });
