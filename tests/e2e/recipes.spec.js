@@ -10,9 +10,9 @@ test('recipes can be imported, searched, edited and deleted by their owner', asy
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await expect(page.getByLabel('Share this recipe publicly')).toBeChecked();
   await page.getByLabel('Share this recipe publicly').uncheck();
-  await page.getByText('Capture a recipe from an open page').click();
+  await page.getByLabel('Import method').selectOption('capture');
   await expect(page.getByRole('link', { name: 'Extension installation instructions' })).toBeVisible();
-  await page.getByText('Import recipe JSON or an AI transcription').click();
+  await page.getByLabel('Import method').selectOption('json');
   await page.getByLabel('Recipe JSON').fill(JSON.stringify({ '@type': 'Recipe', name: 'Tomato Pasta', recipeCategory: 'Dinner', recipeIngredient: ['tomato', 'pasta'], recipeInstructions: [{ text: 'Cook together' }], url: 'https://example.com/recipe' }));
   await page.getByRole('button', { name: 'Fill form from JSON' }).click();
   await page.getByRole('button', { name: 'Apply selected fields' }).click();
@@ -59,7 +59,7 @@ test('URL import fills an editable recipe and retains its source', async ({ page
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await page.route('**/api/recipes/import', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { '@type': 'Recipe', name: 'Imported cake', recipeIngredient: ['Flour'], recipeInstructions: ['Bake'], notes: 'Use room-temperature butter.' }, sourceUrl: 'https://www.recipetineats.com/cake/#recipe' }) }));
   await page.getByLabel('Original recipe link').fill('https://example.com/earlier');
-  await page.getByText('Import from a recipe website').click();
+  await page.getByLabel('Import method').selectOption('url');
   await expect(page.getByText(/BBC Good Food, Jamie Oliver, and Budget Bytes/)).toBeVisible();
   await page.getByLabel('Recipe website URL').fill('https://www.recipetineats.com/cake/#recipe');
   await page.getByRole('button', { name: 'Import from URL' }).click();
@@ -83,7 +83,7 @@ test('import preview protects existing recipe fields', async ({ page }) => {
   await page.getByRole('button', { name:'+ Add a recipe' }).click();
   await page.getByLabel('Recipe name').fill('My recipe');
   await page.getByLabel('Ingredients One per line').fill('Existing ingredient');
-  await page.getByText('Import recipe JSON or an AI transcription').click();
+  await page.getByLabel('Import method').selectOption('json');
   await page.getByLabel('Recipe JSON').fill(JSON.stringify({title:'New title', ingredients:'Flour', instructions:'Bake'}));
   await page.getByRole('button', { name:'Fill form from JSON' }).click();
   await expect(page.getByLabel('Apply Recipe name')).not.toBeChecked();

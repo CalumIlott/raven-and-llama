@@ -7,7 +7,7 @@ test('reads a printed recipe photo on device and offers the advanced cloud optio
   expect(await page.evaluate(async username => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: 'secure password 123' }) })).status, username)).toBe(201);
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
-  await page.getByText('Read a recipe photo').click();
+  await page.getByLabel('Import method').selectOption('photo');
   await expect(page.getByRole('button', { name: 'Read photo on this device (free)' })).toBeDisabled();
   await expect(page.getByText('Advanced: cloud vision (limited)')).toBeVisible();
   const png = await page.evaluate(() => {
@@ -45,7 +45,7 @@ test('advanced cloud vision is opt-in and fills an editable draft', async ({ pag
   expect(await page.evaluate(async username => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: 'secure password 123' }) })).status, username)).toBe(201);
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
-  await page.getByText('Read a recipe photo').click();
+  await page.getByLabel('Import method').selectOption('photo');
   let calls = 0;
   await page.route('**/api/recipes/photo', async route => { calls++; await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ recipe: { title: 'Family cake', ingredients: 'Flour', instructions: 'Bake', notes: '', servings: '', time: '' } }) }); });
   await page.evaluate(() => { window.RecipePhoto.readOnDevice = async () => ({ text: 'Ingredients\nFlour\nMethod\nBake', recipe: { ingredients: 'Flour', instructions: 'Bake' } }); });
@@ -72,7 +72,7 @@ test('returning from a photo picker preserves the recipe draft', async ({ page }
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
   await page.getByLabel('Recipe name').fill('Unfinished cake');
-  await page.getByText('Read a recipe photo').click();
+  await page.getByLabel('Import method').selectOption('photo');
   await page.evaluate(() => window.ProfileManager.refreshSession());
   await expect(page.getByLabel('Recipe name')).toHaveValue('Unfinished cake');
   await expect(page.getByLabel('Choose a photo')).toBeVisible();
@@ -86,7 +86,7 @@ test('photo selection gives clear errors and supports retry on a narrow screen',
   expect(await page.evaluate(async username => (await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password: 'secure password 123' }) })).status, username)).toBe(201);
   await page.goto('/recipes');
   await page.getByRole('button', { name: '+ Add a recipe' }).click();
-  await page.getByText('Read a recipe photo').click();
+  await page.getByLabel('Import method').selectOption('photo');
   await page.getByLabel('Choose a photo').setInputFiles({ name: 'wrong.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
   await expect(page.locator('#nest-photo-status')).toContainText('Choose an image under 25 MB');
   await expect(page.getByRole('button', { name: 'Read photo on this device (free)' })).toBeDisabled();
@@ -114,7 +114,7 @@ test('prepares and previews rotated and cropped photos on device', async ({ page
   expect(await page.evaluate(async () => (await fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:'adjust' + Date.now(), password:'secure password 123'}) })).status)).toBe(201);
   await page.goto('/recipes');
   await page.getByRole('button', { name:'+ Add a recipe' }).click();
-  await page.getByText('Read a recipe photo').click();
+  await page.getByLabel('Import method').selectOption('photo');
   const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 100; c.height = 50; return c.toDataURL('image/png').split(',')[1]; });
   await page.getByLabel('Choose a photo').setInputFiles({ name:'recipe.png', mimeType:'image/png', buffer:Buffer.from(png,'base64') });
   await expect(page.locator('#nest-photo-status')).toContainText('Photo ready');
