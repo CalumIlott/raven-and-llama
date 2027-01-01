@@ -5393,3 +5393,47 @@ html.theme-light :is(#home-recommendations, #learning-recommendations) :is([clas
 
 #meal-add label[hidden], #meal-share label[hidden] { display: none; }
 #family-link-label[hidden] { display: none; }
+
+/* Recipe colours are explicit because site-wide theme typography also targets headings and controls. */
+html #app-main[data-page="recipes"] .nest-hero,
+html #app-main[data-page="recipes"] .nest-hero :is(h1, p) { color: #fff8e9; }
+html #app-main[data-page="recipes"] .nest-hero .nest-eyebrow { color: #f6cb81; }
+html #app-main[data-page="recipes"] :is(.nest-card, .nest-panel) { background: #fffdf8; color: #233a30; }
+html #app-main[data-page="recipes"] :is(.nest-card, .nest-panel) :is(h2, h3, h4, p, label, li, strong, small, summary) { color: #233a30; }
+html #app-main[data-page="recipes"] .nest-card small { color: #80520f; }
+html #app-main[data-page="recipes"] .nest-panel a { color: #205c3d; overflow-wrap: anywhere; }
+html #app-main[data-page="recipes"] .nest-panel :is(button, select, input:not([type=checkbox]), textarea),
+html #app-main[data-page="recipes"] :is(#nest-meal-plans, #nest-family) { color: #233a30; background: #fffdf8; border: 1px solid #819d89; border-radius: 9px; padding: .55rem .85rem; }
+html #app-main[data-page="recipes"] .nest-panel button.nest-primary,
+html #app-main[data-page="recipes"] .nest-primary { color: #fff; background: #285a43; }
+html #app-main[data-page="recipes"] .nest-panel .nest-delete { color: #922525; }
+html:not(.theme-light) #app-main[data-page="recipes"] .nest-shell { color: #edf6ed; }
+html:not(.theme-light) #app-main[data-page="recipes"] :is(.nest-toolbar h2, .nest-search, .nest-filters label, .nest-form-row > label) { color: #edf6ed; }
+html:not(.theme-light) #app-main[data-page="recipes"] .nest-toolbar p { color: #d6e6d9; }
+html.theme-light #app-main[data-page="recipes"] .nest-toolbar p { color: #435b4a; }
+html #app-main[data-page="recipes"] :is(.nest-search input, .nest-filters select, .nest-form-row > label input) { color: #172c21; background: #fff; }
+
+.nest-detail-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.nest-detail-heading h2 { margin: .35rem 0; line-height: 1.2; }
+.nest-detail-heading .nest-close { float: none; flex: 0 0 auto; }
+.nest-detail-byline { margin-top: .35rem; }
+.nest-detail-meta { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.nest-detail-meta span { background: #eef4e9; border-radius: 100px; padding: .35rem .7rem; font-size: .9rem; }
+.nest-detail-actions { margin-top: 1.25rem; }
+.nest-detail-recipe { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+.nest-detail-recipe section { min-width: 0; }
+.nest-detail-recipe h3 { margin: 0 0 .8rem; }
+.nest-detail-ingredients, .nest-detail-method { padding-left: 1.4rem; }
+.nest-detail-ingredients { list-style: disc; }
+.nest-detail-method { list-style: decimal; }
+.nest-detail-recipe li { padding-left: .25rem; margin-bottom: .8rem; line-height: 1.55; overflow-wrap: anywhere; }
+.nest-line-note { margin: .35rem 0 0; padding: .5rem .7rem; background: #eef4e9; border-left: 3px solid #608369; border-radius: 4px; font-size: .9rem; }
+.nest-detail-section { margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid #cbd9cb; }
+.nest-detail-section h3 { margin: 0 0 .6rem; }
+.nest-detail-references ul { list-style: disc; padding-left: 1.3rem; }
+.nest-detail-references li { margin: .35rem 0; }
+.nest-detail-references p + h3 { margin-top: 1rem; }
+@media (min-width: 760px) { .nest-detail-recipe { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 2.5rem; } }
+
+html:not(.theme-light) #app-main[data-page="recipes"] .nest-back { color: #b3e5c6; }
+html #app-main[data-page="recipes"] .nest-detail-heading .nest-eyebrow { color: #80520f; }html:not(.theme-light) #app-main[data-page="recipes"] .nest-panel .nest-form-row > label { color: #233a30; }
