@@ -110,6 +110,15 @@ const WORD_BUILDER_PUZZLES = [
 const WordBuilder = {
   puzzles: WORD_BUILDER_PUZZLES,
   getPuzzles(level) { return this.puzzles.filter(puzzle => puzzle.level === level); },
+  availableTiles(source, input) {
+    const attempt = String(input).toLowerCase();
+    const used = [...attempt];
+    return [...source].map(letter => {
+      const index = used.indexOf(letter);
+      if (index >= 0) used.splice(index, 1);
+      return index < 0 && attempt.length < source.length;
+    });
+  },
   check(puzzle, input, found) {
     const word = String(input).trim().toLowerCase();
     if (word.length < 3 || word.length >= puzzle.source.length) return { status: 'length', word };
@@ -174,22 +183,26 @@ Object.assign(App.prototype, {
     const input = main.querySelector('#word-builder-input');
     const status = main.querySelector('#word-builder-status');
     const tiles = [...main.querySelectorAll('[data-word-builder-letter]')];
+    let tileMode = false;
     const updateTiles = () => {
-      const used = [...input.value.toLowerCase()];
-      for (const tile of tiles) {
-        const i = used.indexOf(tile.dataset.wordBuilderLetter);
-        tile.disabled = i >= 0;
-        if (i >= 0) used.splice(i, 1);
-      }
+      const available = WordBuilder.availableTiles(puzzle.source, input.value);
+      tiles.forEach((tile, index) => { tile.disabled = !available[index]; });
     };
-    input.addEventListener('input', updateTiles);
-    tiles.forEach(tile => tile.addEventListener('click', () => {
+    const focusAvailableTile = start => {
+      const available = [...tiles.slice(start), ...tiles.slice(0, start)].find(tile => !tile.disabled);
+      (available || main.querySelector('#word-builder-form [type="submit"]'))?.focus({ preventScroll: true });
+    };
+    input.addEventListener('input', () => { tileMode = false; updateTiles(); });
+    tiles.forEach((tile, index) => tile.addEventListener('click', () => {
+      if (tile.disabled) return;
+      tileMode = true;
       input.value += tile.dataset.wordBuilderLetter;
       updateTiles();
-      input.focus();
+      focusAvailableTile(index + 1);
     }));
     main.querySelector('#word-builder-clear').addEventListener('click', () => {
-      input.value = ''; updateTiles(); status.textContent = 'Letters cleared.'; input.focus();
+      input.value = ''; updateTiles(); status.textContent = 'Letters cleared.';
+      if (tileMode) focusAvailableTile(0); else input.focus();
     });
     main.querySelector('#word-builder-next').addEventListener('click', () => {
       this.startWordBuilder(game.difficulty, game.index + 1);
@@ -214,7 +227,7 @@ Object.assign(App.prototype, {
         main.querySelector('#word-builder-count').textContent = String(game.found.length);
         input.value = ''; updateTiles();
       }
-      input.focus();
+      if (tileMode) focusAvailableTile(0); else input.focus();
     });
   }
 });

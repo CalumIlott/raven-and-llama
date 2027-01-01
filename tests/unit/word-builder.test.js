@@ -56,3 +56,10 @@ test('each level cycles through its full pool and falls back safely for an inval
   app.startWordBuilder('not-a-level', 0);
   assert.equal(app.wordBuilderGame.difficulty, 'medium');
 });
+
+test('word builder tracks available repeated letters and stops at input length', () => {
+  const game = loadGame();
+  assert.deepEqual(Array.from(game.availableTiles('butterfly', 't')), [true, true, false, true, true, true, true, true, true]);
+  assert.deepEqual(Array.from(game.availableTiles('butterfly', 'tt')), [true, true, false, false, true, true, true, true, true]);
+  assert.ok(Array.from(game.availableTiles('butterfly', 'xxxxxxxxx')).every(available => !available));
+});
