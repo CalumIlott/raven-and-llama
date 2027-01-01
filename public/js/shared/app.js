@@ -656,7 +656,7 @@ class App {
       const brandLogos = {
         home: 'assets/raven-llama-home-logo.png',
         'learning-centre': 'assets/Raven%26Llama_Learning%20Centre.jpg',
-        recipes: 'assets/nest-kitchen.svg',
+        recipes: 'assets/nest-kitchen-new.png',
         games: 'assets/Raven%26Llama_Gaming%20Hub.jpg',
         'critter-catch': 'assets/Raven%26Llama_Gaming%20Hub.jpg',
         creative: 'assets/Raven%26Llama_Creative%20Hub.jpg'

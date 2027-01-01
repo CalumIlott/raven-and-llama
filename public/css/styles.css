@@ -759,6 +759,7 @@ html.theme-light #app-main[data-page] button:not(.play-arcade-card):not(.play-an
 }
 
 #app-main[data-page="home"] .home-learning-art { width: 3rem; border-color: var(--home-academy-edge); }
+#app-main[data-page="home"] .home-kitchen-art { width: 2.75rem; border-color: var(--home-games-edge); }
 #app-main[data-page="home"] .home-games-art { width: 2.75rem; border-color: var(--home-games-edge); }
 #app-main[data-page="home"] .home-studio-art { width: 2.5rem; border-color: var(--page-edge); }
 
@@ -5306,7 +5307,7 @@ html.theme-light .ecosystem-prediction { border-color: #047857; background: #ecf
 .nest-shell { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 5rem; color: #233a30; }
 .nest-back { color: #336c50; font-weight: 700; margin-bottom: 1.25rem; }
 .nest-hero { display: flex; align-items: center; gap: 1.5rem; border-radius: 24px; padding: 2rem; background: #24493b; color: #fff8e9; }
-.nest-hero img { width: 130px; height: 130px; border-radius: 24px; }
+.nest-hero img { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; }
 .nest-hero h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.1; font-weight: 700; margin: .3rem 0 .6rem; }
 .nest-eyebrow { color: #b57923; text-transform: uppercase; letter-spacing: .09em; font-size: .75rem; font-weight: 800; }
 .nest-hero .nest-eyebrow { color: #f6cb81; }
