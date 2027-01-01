@@ -26,6 +26,8 @@ class App {
 
   async init() {
     this.isInitializing = true;
+    const familyInvite = new URLSearchParams(location.hash.slice(1)).get('family-invite');
+    this.pendingFamilyInvite = /^[0-9a-f]{64}$/.test(familyInvite || '') ? familyInvite : '';
     await ProfileManager.initialize();
     this.updateHeader();
     const module = this.moduleForPath();
@@ -35,6 +37,7 @@ class App {
     if (!window.gameEngine.restoreSession()) this.showModule(module || profileModule);
     this.isInitializing = false;
     this.attachEventListeners();
+    if (this.pendingFamilyInvite) this.openProfileModal();
   }
 
   moduleForPath() {
@@ -140,6 +143,16 @@ class App {
     document.addEventListener('dragleave', event => this.handleNativeDragLeave(event));
     document.addEventListener('drop', () => this.clearNativeDragFeedback());
     document.addEventListener('dragend', () => this.clearNativeDragFeedback());
+    window.addEventListener('hashchange', () => {
+      const token = new URLSearchParams(location.hash.slice(1)).get('family-invite');
+      if (!/^[0-9a-f]{64}$/.test(token || '')) return;
+      this.pendingFamilyInvite = token;
+      const modal = document.getElementById('profile-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (ProfileManager.isAuthenticated()) void this.showFamilySettings();
+        else this.setAccountMessage('Sign in or create an account to accept your family invitation.', false);
+      } else this.openProfileModal();
+    });
     window.addEventListener('popstate', () => {
       this.showModule(this.moduleForPath());
       window.scrollTo?.(0, 0);
@@ -303,6 +316,7 @@ class App {
       case 'time-menu': this.showTellingTime(); break;
       case 'trophy-room': this.showTrophyRoom(); break;
       case 'account-close': this.closeProfileModal(); break;
+      case 'account-family-open': void this.showFamilySettings(); break;
       case 'account-avatar-open': this.showAvatarPicker(); break;
       case 'account-avatar-cancel': this.showAccountSettings(); break;
       case 'cosmetic-purchase': void this.purchaseCosmetic(target.dataset.cosmeticId); break;
@@ -1003,11 +1017,12 @@ class App {
     const profile = ProfileManager.getActiveProfile();
     const avatarPicker = document.getElementById('account-avatar-picker');
     const settingsView = document.getElementById('account-settings-view');
+    document.getElementById('account-family-view')?.classList.add('hidden');
     this.renderCosmeticShop(profile);
     if (guestPanel) guestPanel.classList.toggle('hidden', authenticated);
     if (signedInPanel) signedInPanel.classList.toggle('hidden', !authenticated);
     if (description) description.textContent = authenticated
-      ? 'Manage your password or sign out of this account.'
+      ? 'Manage your family, password, and account settings.'
       : 'Sign in to save progress across your devices.';
     if (username) username.textContent = ProfileManager.account?.username || '';
     if (themeSelect) themeSelect.value = profile.theme;
@@ -1026,6 +1041,10 @@ class App {
       document.getElementById('account-avatar-form')?.reset();
     }
     this.openDialog(modal);
+    if (this.pendingFamilyInvite) {
+      if (authenticated) void this.showFamilySettings();
+      else this.setAccountMessage('Sign in or create an account to accept your family invitation.', false);
+    }
   }
 
   renderLearningPreferences(profile) {
@@ -1350,10 +1369,12 @@ class App {
     if (!settingsView || !avatarPicker) return;
     this.renderAvatarOptions();
     avatarPicker.classList.add('hidden');
+    document.getElementById('account-family-view')?.classList.add('hidden');
+    this.familySettingsRequest = (this.familySettingsRequest || 0) + 1;
     settingsView.classList.remove('hidden');
     cosmeticShop?.classList.remove('hidden');
     if (title) title.textContent = 'Account';
-    if (description) description.textContent = 'Manage your password or sign out of this account.';
+    if (description) description.textContent = 'Manage your family, password, and account settings.';
     document.getElementById('account-avatar-open')?.focus();
   }
 
@@ -1407,6 +1428,7 @@ class App {
       this.closeProfileModal();
       this.updateHeader();
       this.refreshCurrentView();
+      if (this.pendingFamilyInvite) this.openProfileModal();
     } catch (error) {
       this.setAccountMessage(error.message || 'Unable to access this account.');
     } finally {
@@ -1488,6 +1510,8 @@ class App {
   closeProfileModal() {
     const modal = document.getElementById('profile-modal');
     if (modal) this.closeDialog(modal);
+    this.familySettingsRequest = (this.familySettingsRequest || 0) + 1;
+    if (this.familyMembershipChanged) { this.familyMembershipChanged = false; if (this.currentView === 'recipes') this.refreshCurrentView(); }
   }
 
   selectProfile(profileId) {
