@@ -73,7 +73,7 @@
       const signedIn = ProfileManager.isAuthenticated();
       main.innerHTML = `<div class="nest-shell">
         <button data-action="home" class="nest-back">← Back home</button>
-        <header class="nest-hero"><img src="assets/nest-kitchen.svg" alt=""><div><p class="nest-eyebrow">Raven &amp; Llama</p><h1>The Nest Kitchen</h1><p>All the recipes you love, together in one cosy place.</p></div></header>
+        <header class="nest-hero"><img src="assets/nest-kitchen-new.png" alt=""><div><p class="nest-eyebrow">Raven &amp; Llama</p><h1>The Nest Kitchen</h1><p>All the recipes you love, together in one cosy place.</p></div></header>
         <div class="nest-toolbar"><div><h2>Recipe collection</h2><p>Search by name, category or ingredient.</p></div>${signedIn ? '<button type="button" class="nest-primary" id="nest-add">+ Add a recipe</button>' : '<button type="button" data-action="account-open" class="nest-primary">Sign in to add recipes</button>'}</div>
         ${signedIn ? '<button type="button" id="nest-family">Family sharing</button>' : (new URLSearchParams(location.hash.slice(1)).has('family-invite') ? '<p>Sign in to accept your family invitation.</p>' : '')}
         <label class="nest-search">Search recipes <input type="search" id="nest-search" placeholder="Try pasta, tomato or dinner"></label>
