@@ -12,3 +12,10 @@ test('family members see family-only recipes while private recipes stay private'
  await aliceContext.close();await bobContext.close();
 });
 
+
+test('a signed-out invite recipient can sign in and then join',async({browser})=>{
+ test.setTimeout(90000);const ownerContext=await browser.newContext(),guestContext=await browser.newContext();const owner=await ownerContext.newPage(),guest=await guestContext.newPage();const username='inviteguest'+Date.now();
+ await owner.goto('/');await owner.evaluate(async()=>fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'inviteowner'+Date.now(),password:'secure password 123'})}));await owner.goto('/recipes');await owner.getByRole('button',{name:'Family sharing'}).click();await owner.getByLabel('Family name').fill('Invitation family');await owner.getByRole('button',{name:'Create family'}).click();await owner.getByRole('button',{name:'Create invitation link'}).click();await expect(owner.getByLabel('Copy invitation link')).toBeVisible();const invite=await owner.getByLabel('Copy invitation link').inputValue();
+ await guest.goto('/');await guest.evaluate(async username=>{await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password:'secure password 123'})});await fetch('/api/auth/logout',{method:'POST'});},username);await guest.goto(invite);await expect(guest.getByText('Sign in to accept your family invitation.')).toBeVisible();
+ await guest.evaluate(async username=>{await window.ProfileManager.login(username,'secure password 123');window.app.refreshCurrentView();},username);await expect(guest.getByLabel('Family invitation link')).toBeVisible();await guest.getByRole('button',{name:'Join family'}).click();await expect(guest.getByRole('heading',{name:'Invitation family'})).toBeVisible();await ownerContext.close();await guestContext.close();
+});
