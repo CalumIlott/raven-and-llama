@@ -18,3 +18,17 @@ test('legacy recipe invitation links survive sign-in and open account family set
  await signup(owner,'inviteowner'+Date.now());await owner.goto('/learning-centre');await openFamily(owner);await owner.getByLabel('Family name').fill('Invitation family');await owner.getByRole('button',{name:'Create family'}).click();await owner.getByRole('button',{name:'Create invitation link'}).click();await expect(owner.getByLabel('Invitation link',{exact:true})).toBeVisible();const link=new URL(await owner.getByLabel('Invitation link',{exact:true}).inputValue());link.pathname='/recipes';
  await signup(guest,username);await guest.evaluate(async()=>fetch('/api/auth/logout',{method:'POST'}));await guest.goto(link.href);await expect(guest.getByText('Sign in or create an account to accept your family invitation.')).toBeVisible();await guest.locator('#account-username').fill(username);await guest.locator('#account-password').fill('secure password 123');await guest.locator('#account-submit-button').click();await expect(guest.getByLabel('Family invitation link')).toBeVisible();await guest.getByRole('button',{name:'Join family'}).click();await expect(guest.getByRole('heading',{name:'Invitation family'})).toBeVisible();await expect(guest).not.toHaveURL(/family-invite/);await ownerContext.close();await guestContext.close();
 });
+
+test('family settings are readable in both themes on mobile',async({page})=>{
+ const {findTextContrastFailures}=require('./recipe-contrast-support');
+ await page.setViewportSize({width:390,height:844});await signup(page,'familycontrast'+Date.now());
+ for(const theme of ['light','dark']){
+  await page.evaluate(theme=>window.ProfileManager.setTheme(theme),theme);await openFamily(page);
+  expect(await findTextContrastFailures(page,'#account-family-view'),`${theme} family settings`).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  if(theme==='light'){await page.getByLabel('Family name').fill('Our family');await page.getByRole('button',{name:'Create family'}).click();await expect(page.getByRole('heading',{name:'Our family',exact:true})).toBeVisible();}
+  else {await expect(page.getByRole('heading',{name:'Our family',exact:true})).toBeVisible();}
+  expect(await findTextContrastFailures(page,'#account-family-view'),`${theme} family members`).toEqual([]);
+  await page.getByRole('button',{name:'Close account dialog'}).click();
+ }
+});
