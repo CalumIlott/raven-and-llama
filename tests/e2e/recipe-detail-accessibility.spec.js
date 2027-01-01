@@ -27,6 +27,11 @@ test('recipe collection and organised detail remain readable and usable in both 
     await expect(page.getByRole('button', { name: /Lemon and herb pasta/ })).toBeFocused();
     await page.getByRole('button', { name: '+ Add a recipe' }).click();
     expect(await findTextContrastFailures(page, '#nest-panel'), `${theme} recipe form`).toEqual([]);
+    await page.locator('#nest-import-method').selectOption('photo');
+    await page.locator('.nest-photo-advanced summary').click();
+    expect(await findTextContrastFailures(page, '#nest-panel'), `${theme} photo import`).toEqual([]);
+    await page.locator('#nest-import-method').selectOption('url');
+    expect(await findTextContrastFailures(page, '#nest-panel'), `${theme} URL import`).toEqual([]);
     await page.locator('#nest-panel .nest-close').click();
     await page.getByRole('button', { name: 'Meal plans', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Meal plans' })).toBeVisible();
