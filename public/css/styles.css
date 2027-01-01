@@ -3482,6 +3482,7 @@ html.theme-light #app-main[data-page="games"] .game-choice__action { color: #557
   .site-stars { min-height: 2.15rem; padding-inline: 0.55rem; }
   .site-icon-button { width: 2.15rem; min-height: 2.15rem; }
   .site-hud { gap: 0.3rem; }
+  .site-nav__button { min-width: 0; padding-inline: 0.25rem; font-size: 0.7rem; gap: 0.2rem; }
   #app-main[data-page] > div:first-child { padding-inline: 0.85rem; }
 }
 

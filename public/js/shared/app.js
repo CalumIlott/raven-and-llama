@@ -649,6 +649,7 @@ class App {
     const homeBtn = document.getElementById('nav-btn-home');
     const learningBtn = document.getElementById('nav-btn-learning');
     const gamesBtn = document.getElementById('nav-btn-games');
+    const recipesBtn = document.getElementById('nav-btn-recipes');
 
     if (nameEl) nameEl.textContent = ProfileManager.account?.username || 'Guest';
     if (accountButton) accountButton.title = ProfileManager.isAuthenticated() ? 'Account settings' : 'Sign in or create an account';
@@ -740,15 +741,15 @@ class App {
       }
     }
 
-    if (homeBtn && learningBtn && gamesBtn) {
+    if (homeBtn && learningBtn && gamesBtn && recipesBtn) {
       const activeView = this.currentView === 'games' || this.currentView === 'critter-catch'
         ? gamesBtn
         : this.currentView === 'recipes'
-          ? null
+          ? recipesBtn
           : this.currentView === 'home'
           ? homeBtn
           : learningBtn;
-      [homeBtn, learningBtn, gamesBtn].forEach(button => {
+      [homeBtn, learningBtn, gamesBtn, recipesBtn].forEach(button => {
         const isActive = button === activeView;
         button.classList.toggle('is-active', isActive);
         if (isActive) button.setAttribute('aria-current', 'page');
