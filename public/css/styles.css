@@ -5390,3 +5390,4 @@ html.theme-light :is(#home-recommendations, #learning-recommendations) :is([clas
 #meal-share label, #meal-create label, #meal-join label, #meal-add label { display: block; margin: .6rem 0; }
 
 #meal-add label[hidden], #meal-share label[hidden] { display: none; }
+#family-link-label[hidden] { display: none; }
