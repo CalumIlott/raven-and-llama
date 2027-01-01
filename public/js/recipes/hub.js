@@ -76,7 +76,6 @@
         <header class="nest-hero"><img src="assets/nest-kitchen-new.png" alt=""><div><p class="nest-eyebrow">Raven &amp; Llama</p><h1>The Nest Kitchen</h1><p>All the recipes you love, together in one cosy place.</p></div></header>
         <div class="nest-toolbar"><div><h2>Recipe collection</h2><p>Search by name, category or ingredient.</p></div>${signedIn ? '<button type="button" class="nest-primary" id="nest-add">+ Add a recipe</button>' : '<button type="button" data-action="account-open" class="nest-primary">Sign in to add recipes</button>'}</div>
         ${signedIn ? '<button type="button" id="nest-meal-plans">Meal plans</button>' : ''}
-        ${signedIn ? '<button type="button" id="nest-family">Family sharing</button>' : (new URLSearchParams(location.hash.slice(1)).has('family-invite') ? '<p>Sign in to accept your family invitation.</p>' : '')}
         <label class="nest-search">Search recipes <input type="search" id="nest-search" placeholder="Try pasta, tomato or dinner"></label>
         <div class="nest-filters"><label>Category <select id="nest-filter-category"><option value="">All categories</option></select></label><label>Tag <select id="nest-filter-tag"><option value="">All tags</option></select></label>${signedIn ? '<label><input type="checkbox" id="nest-filter-favourites"> Favourites only</label>' : ''}</div>
         <div class="nest-form-row"><label>Maximum cooking time (minutes) <input type="number" id="nest-max-cook" min="0" max="10080" step="1" placeholder="Any"></label><label>Maximum total time (minutes) <input type="number" id="nest-max-total" min="0" max="10080" step="1" placeholder="Any"></label></div>
@@ -96,8 +95,6 @@
       for (const filter of [categoryFilter, tagFilter, favouritesFilter]) filter?.addEventListener('change', renderResults);
       main.querySelector('#nest-add')?.addEventListener('click', () => this.renderRecipeForm());
       main.querySelector('#nest-meal-plans')?.addEventListener('click', () => this.showMealPlans());
-      main.querySelector('#nest-family')?.addEventListener('click', () => this.showRecipeFamily());
-      if (signedIn && new URLSearchParams(location.hash.slice(1)).has('family-invite')) this.showRecipeFamily();
       results.addEventListener('click', event => { const button = event.target.closest('[data-recipe-id]'); if (button) this.renderRecipeDetail(this.nestRecipes.find(r => r.id === button.dataset.recipeId)); });
       renderResults();
     },
