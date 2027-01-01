@@ -5381,3 +5381,12 @@ html.theme-light :is(#home-recommendations, #learning-recommendations) {
 html.theme-light :is(#home-recommendations, #learning-recommendations) :is([class~="text-violet-300"], .learning-recommendation-subject) {
   color: #4c1d95;
 }
+
+.nest-meal-list { display: grid; gap: .5rem; margin: 1rem 0; }
+.nest-meal-list button { text-align: left; display: grid; gap: .2rem; padding: .75rem; border: 1px solid #a8b8aa; border-radius: .6rem; }
+.nest-meal-entries { list-style: none; padding: 0; margin: 1rem 0; }
+.nest-meal-entries li, .nest-meal-member { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .6rem 0; border-bottom: 1px solid #a8b8aa; }
+#meal-create, #meal-join, #meal-add, #meal-share { margin: 1rem 0; }
+#meal-share label, #meal-create label, #meal-join label, #meal-add label { display: block; margin: .6rem 0; }
+
+#meal-add label[hidden], #meal-share label[hidden] { display: none; }
