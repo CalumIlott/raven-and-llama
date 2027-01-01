@@ -6,7 +6,7 @@ test('recipe collection and organised detail remain readable and usable in both 
   await page.goto('/');
   await page.evaluate(async () => {
     await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'detail' + Date.now(), password: 'secure password 123' }) });
-    const response = await fetch('/api/recipes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Lemon and herb pasta', category: 'Dinner', ingredients: 'Pasta\nLemon\nFresh herbs', instructions: 'Boil the pasta\nMix in lemon and herbs\nServe warm', notes: 'Add more herbs to taste.', servings: '4', time: '', photo: '', prepMinutes: 10, cookMinutes: 20, sourceUrl: 'https://example.com/recipe', public: true, tags: ['quick'], sources: [{ label: 'Family cookbook', url: '' }], lineNotes: [{ section: 'ingredients', line: 'Lemon', note: 'Use unwaxed fruit' }] }) });
+    const response = await fetch('/api/recipes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Lemon and herb pasta', category: 'Dinner', ingredients: 'Pasta\nLemon\nFresh herbs', instructions: 'Boil the pasta\nMix in lemon and herbs\nServe warm', notes: 'Add more herbs to taste.', servings: '4', time: '', photo: '', prepMinutes: 10, cookMinutes: 20, sourceUrl: 'https://example.com/recipe', public: false, tags: ['quick'], sources: [{ label: 'Family cookbook', url: '' }], lineNotes: [{ section: 'ingredients', line: 'Lemon', note: 'Use unwaxed fruit' }] }) });
     if (!response.ok) throw new Error('Could not create recipe: ' + await response.text());
   });
   for (const theme of ['light', 'dark']) {
