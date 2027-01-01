@@ -64,7 +64,7 @@ test('warns before saving a likely duplicate and allows cancellation', async ({ 
   expect(await page.evaluate(async () => { const auth=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'duplicate'+Date.now(),password:'secure password 123'})}); if(!auth.ok)return auth.status; return (await fetch('/api/recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'Special cake',category:'',ingredients:'Flour',instructions:'Bake',notes:'',servings:'',time:'',sourceUrl:'',photo:'',public:false})})).status; })).toBe(201);
   await page.goto('/recipes'); await page.getByRole('button',{name:'+ Add a recipe'}).click();
   await page.getByLabel('Recipe name').fill('Special cake'); await page.getByLabel('Ingredients One per line').fill('Flour'); await page.getByLabel('Method One step per line').fill('Bake');
-  page.once('dialog', dialog => dialog.dismiss()); await page.getByRole('button',{name:'Save recipe'}).click();
+  await page.getByRole('button',{name:'Save recipe'}).click(); await page.locator('#nest-duplicate-cancel').click();
   await expect(page.getByLabel('Recipe name')).toHaveValue('Special cake');
   await page.getByRole('button',{name:'Cancel'}).click();
   await expect(page.locator('.nest-card').filter({has:page.getByText('Special cake',{exact:true})})).toHaveCount(1);
