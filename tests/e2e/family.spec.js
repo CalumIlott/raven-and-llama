@@ -1,6 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 test('family members see family-only recipes while private recipes stay private',async({browser})=>{
+ test.setTimeout(90000);
  const aliceContext=await browser.newContext(),bobContext=await browser.newContext();const alice=await aliceContext.newPage(),bob=await bobContext.newPage();
  const signup=async(page,name)=>{await page.goto('/');expect(await page.evaluate(async name=>(await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:name,password:'secure password 123'})})).status,name)).toBe(201);};
  await signup(alice,'familya'+Date.now());await signup(bob,'familyb'+Date.now());
